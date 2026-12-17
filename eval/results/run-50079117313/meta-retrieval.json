@@ -1,0 +1,24 @@
+{
+  "job": "retrieval",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cores": 4,
+  "memory_gb": 15,
+  "ollama": "0.40.23",
+  "models": [
+    {
+      "name": "embeddinggemma:latest",
+      "digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+      "size": 621875917
+    },
+    {
+      "name": "qwen3-embedding:0.6b",
+      "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+      "size": 639150858
+    },
+    {
+      "name": "bge-m3:latest",
+      "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+      "size": 1157672605
+    }
+  ]
+}

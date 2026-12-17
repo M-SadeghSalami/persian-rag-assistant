@@ -1,0 +1,14 @@
+{
+  "job": "answers, keyword search, shard 1",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cores": 4,
+  "memory_gb": 15,
+  "ollama": "0.40.23",
+  "models": [
+    {
+      "name": "gpt-oss:20b",
+      "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+      "size": 13793441566
+    }
+  ]
+}

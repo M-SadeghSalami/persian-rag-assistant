@@ -1,0 +1,2496 @@
+{
+ "answers": [
+  {
+   "set": "en",
+   "retrieval": "keyword",
+   "label": "keyword search (BM25)",
+   "models": [
+    "gpt-oss:20b"
+   ],
+   "embedding_models": [],
+   "scores": {
+    "answerable": 22,
+    "correct": 21,
+    "correct_in_language": 21,
+    "facts_found": 24,
+    "facts_total": 25,
+    "cited_expected_document": 21,
+    "declined_answerable": 0,
+    "contradicted": 0,
+    "out_of_domain": 5,
+    "out_of_domain_declined": 5,
+    "out_of_domain_answered": 0,
+    "out_of_domain_outside_knowledge": 0,
+    "model_answers": 24,
+    "answered_by_model": 22,
+    "with_citation": 21,
+    "invalid_citations": 0,
+    "language_ok": 24,
+    "markdown": 6,
+    "fixed_messages": 3,
+    "timeouts": 0,
+    "errors": 0,
+    "seconds_p50": 53.9,
+    "seconds_p95": 89.1,
+    "input_tokens_mean": 815,
+    "output_tokens_mean": 137
+   }
+  },
+  {
+   "set": "en",
+   "retrieval": "hybrid",
+   "label": "hybrid search (bge-m3)",
+   "models": [
+    "gpt-oss:20b"
+   ],
+   "embedding_models": [
+    "bge-m3"
+   ],
+   "scores": {
+    "answerable": 22,
+    "correct": 22,
+    "correct_in_language": 22,
+    "facts_found": 25,
+    "facts_total": 25,
+    "cited_expected_document": 22,
+    "declined_answerable": 0,
+    "contradicted": 0,
+    "out_of_domain": 5,
+    "out_of_domain_declined": 5,
+    "out_of_domain_answered": 0,
+    "out_of_domain_outside_knowledge": 0,
+    "model_answers": 27,
+    "answered_by_model": 22,
+    "with_citation": 22,
+    "invalid_citations": 0,
+    "language_ok": 27,
+    "markdown": 4,
+    "fixed_messages": 0,
+    "timeouts": 0,
+    "errors": 0,
+    "seconds_p50": 64.7,
+    "seconds_p95": 104.2,
+    "input_tokens_mean": 1140,
+    "output_tokens_mean": 155
+   }
+  },
+  {
+   "set": "fa",
+   "retrieval": "keyword",
+   "label": "keyword search (BM25)",
+   "models": [
+    "gpt-oss:20b"
+   ],
+   "embedding_models": [],
+   "scores": {
+    "answerable": 22,
+    "correct": 20,
+    "correct_in_language": 20,
+    "facts_found": 23,
+    "facts_total": 25,
+    "cited_expected_document": 20,
+    "declined_answerable": 2,
+    "contradicted": 0,
+    "out_of_domain": 5,
+    "out_of_domain_declined": 5,
+    "out_of_domain_answered": 0,
+    "out_of_domain_outside_knowledge": 0,
+    "model_answers": 22,
+    "answered_by_model": 20,
+    "with_citation": 20,
+    "invalid_citations": 0,
+    "language_ok": 22,
+    "markdown": 1,
+    "fixed_messages": 5,
+    "timeouts": 0,
+    "errors": 0,
+    "seconds_p50": 89.5,
+    "seconds_p95": 133.4,
+    "input_tokens_mean": 1257,
+    "output_tokens_mean": 184
+   }
+  },
+  {
+   "set": "fa",
+   "retrieval": "hybrid",
+   "label": "hybrid search (bge-m3)",
+   "models": [
+    "gpt-oss:20b"
+   ],
+   "embedding_models": [
+    "bge-m3"
+   ],
+   "scores": {
+    "answerable": 22,
+    "correct": 22,
+    "correct_in_language": 22,
+    "facts_found": 25,
+    "facts_total": 25,
+    "cited_expected_document": 21,
+    "declined_answerable": 0,
+    "contradicted": 0,
+    "out_of_domain": 5,
+    "out_of_domain_declined": 5,
+    "out_of_domain_answered": 0,
+    "out_of_domain_outside_knowledge": 0,
+    "model_answers": 27,
+    "answered_by_model": 22,
+    "with_citation": 21,
+    "invalid_citations": 0,
+    "language_ok": 27,
+    "markdown": 0,
+    "fixed_messages": 0,
+    "timeouts": 0,
+    "errors": 0,
+    "seconds_p50": 91.6,
+    "seconds_p95": 137.9,
+    "input_tokens_mean": 1546,
+    "output_tokens_mean": 169
+   }
+  }
+ ],
+ "retrieval": [
+  {
+   "k": 5,
+   "chunk_size": 900,
+   "chunk_overlap": 150,
+   "embedding_model": "bge-m3",
+   "sets": {
+    "en": {
+     "chunks": 5,
+     "methods": {
+      "keyword": {
+       "hit@1": 0.8636,
+       "hit@3": 1.0,
+       "mrr": 0.9318,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 3,
+       "questions": [
+        {
+         "question": "How long is the warranty on electronics?",
+         "type": "direct",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "How many days do I have to return an item?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "How long does delivery to other cities take?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "What are the phone support hours?",
+         "type": "direct",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "How many days of paid annual leave does a full-time employee get?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "How many days of unused leave carry over to the next year?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "How is each hour of overtime paid?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If my phone breaks, how long am I covered?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "When do I get my money back for something I sent back?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 2
+        },
+        {
+         "question": "Do big orders ship for free?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "If I have a baby, how many days of leave do I get?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 4
+        },
+        {
+         "question": "How many days a week can I work from home?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 4
+        },
+        {
+         "question": "If I'm unwell, how many days can I stay away from work without a medical certificate?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "If I stay late at the office, how is the extra time paid?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "remote work internet costs",
+         "type": "keywords",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "warranty liquid damage",
+         "type": "keywords",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "parcel tracking code",
+         "type": "keywords",
+         "rank": 1,
+         "results": 1
+        },
+        {
+         "question": "sick leave annual allowance",
+         "type": "keywords",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "Is shipping free on a $200 order?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "Are Telegram messages answered within 2 hours?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Is wedding leave 3 days?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "Are office hours 8:30 to 17:00?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "What is the capital of France?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "What is the dollar exchange rate today?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "How do I make lasagna?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 1
+        },
+        {
+         "question": "What is the best programming language for beginners?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "What are the opening hours of the central bank?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 3
+        }
+       ]
+      },
+      "hybrid": {
+       "hit@1": 0.8636,
+       "hit@3": 1.0,
+       "mrr": 0.9242,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 0,
+       "questions": [
+        {
+         "question": "How long is the warranty on electronics?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How many days do I have to return an item?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How long does delivery to other cities take?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "What are the phone support hours?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How many days of paid annual leave does a full-time employee get?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How many days of unused leave carry over to the next year?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How is each hour of overtime paid?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If my phone breaks, how long am I covered?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "When do I get my money back for something I sent back?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "Do big orders ship for free?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If I have a baby, how many days of leave do I get?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "How many days a week can I work from home?",
+         "type": "paraphrase",
+         "rank": 3,
+         "results": 5
+        },
+        {
+         "question": "If I'm unwell, how many days can I stay away from work without a medical certificate?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If I stay late at the office, how is the extra time paid?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "remote work internet costs",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "warranty liquid damage",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "parcel tracking code",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "sick leave annual allowance",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Is shipping free on a $200 order?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Are Telegram messages answered within 2 hours?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Is wedding leave 3 days?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Are office hours 8:30 to 17:00?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "What is the capital of France?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "What is the dollar exchange rate today?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "How do I make lasagna?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "What is the best programming language for beginners?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "What are the opening hours of the central bank?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        }
+       ]
+      }
+     }
+    },
+    "fa": {
+     "chunks": 5,
+     "methods": {
+      "keyword": {
+       "hit@1": 0.8182,
+       "hit@3": 0.9091,
+       "mrr": 0.8636,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 3,
+       "questions": [
+        {
+         "question": "مدت گارانتی کالاهای الکترونیکی چقدر است؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "تا چند روز می‌توانم کالا را مرجوع کنم؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "سفارش‌های شهرستان چند روزه تحویل داده می‌شوند؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "ساعات پاسخ‌گویی پشتیبانی تلفنی چیست؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "سقف مرخصی استحقاقی در سال چند روز است؟",
+         "type": "direct",
+         "rank": 2,
+         "results": 4
+        },
+        {
+         "question": "چند روز از مرخصی استفاده‌نشده به سال بعد منتقل می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "هر ساعت اضافه‌کار با چه ضریبی پرداخت می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر گوشی‌ام خراب شود تا کی ضمانت دارد؟",
+         "type": "paraphrase",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "پول کالایی که پس فرستادم کی به حسابم برمی‌گردد؟",
+         "type": "paraphrase",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "ارسال برای خریدهای گران‌قیمت رایگان است؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "اگر بچه‌دار شوم چند روز مرخصی می‌دهند؟",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "چند روز در هفته می‌شود از خانه کار کرد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "وقتی مریض هستم، چند روز بدون نامه‌ی دکتر می‌توانم سر کار نروم؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر بیشتر از ساعت رسمی بمانم، حقوقش چطور حساب می‌شود؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "هزينه اينترنت دوركاري",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "گارانتي شامل نفوذ مايعات مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "كد رهگيري مرسوله چطور فرستاده مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 1
+        },
+        {
+         "question": "مرخصي استعلاجي از سهميه‌ي مرخصي استحقاقي كم مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سفارش بالای 2 میلیون تومان ارسالش رایگان است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پیام تلگرام ظرف 2 ساعت جواب داده می‌شود؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "مرخصی ازدواج ٣ روز است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "ساعت کاری رسمی 8:30 تا 17 است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پایتخت فرانسه کجاست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "قیمت دلار امروز چند است؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "دستور پخت قورمه‌سبزی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "بهترین زبان برنامه‌نویسی برای شروع چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 2
+        },
+        {
+         "question": "ساعت کاری بانک ملی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        }
+       ]
+      },
+      "hybrid": {
+       "hit@1": 0.9545,
+       "hit@3": 1.0,
+       "mrr": 0.9773,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 0,
+       "questions": [
+        {
+         "question": "مدت گارانتی کالاهای الکترونیکی چقدر است؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "تا چند روز می‌توانم کالا را مرجوع کنم؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سفارش‌های شهرستان چند روزه تحویل داده می‌شوند؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "ساعات پاسخ‌گویی پشتیبانی تلفنی چیست؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سقف مرخصی استحقاقی در سال چند روز است؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "چند روز از مرخصی استفاده‌نشده به سال بعد منتقل می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "هر ساعت اضافه‌کار با چه ضریبی پرداخت می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر گوشی‌ام خراب شود تا کی ضمانت دارد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پول کالایی که پس فرستادم کی به حسابم برمی‌گردد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "ارسال برای خریدهای گران‌قیمت رایگان است؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر بچه‌دار شوم چند روز مرخصی می‌دهند؟",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "چند روز در هفته می‌شود از خانه کار کرد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "وقتی مریض هستم، چند روز بدون نامه‌ی دکتر می‌توانم سر کار نروم؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر بیشتر از ساعت رسمی بمانم، حقوقش چطور حساب می‌شود؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "هزينه اينترنت دوركاري",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "گارانتي شامل نفوذ مايعات مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "كد رهگيري مرسوله چطور فرستاده مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "مرخصي استعلاجي از سهميه‌ي مرخصي استحقاقي كم مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سفارش بالای 2 میلیون تومان ارسالش رایگان است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پیام تلگرام ظرف 2 ساعت جواب داده می‌شود؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "مرخصی ازدواج ٣ روز است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "ساعت کاری رسمی 8:30 تا 17 است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پایتخت فرانسه کجاست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "قیمت دلار امروز چند است؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "دستور پخت قورمه‌سبزی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "بهترین زبان برنامه‌نویسی برای شروع چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "ساعت کاری بانک ملی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "k": 5,
+   "chunk_size": 900,
+   "chunk_overlap": 150,
+   "embedding_model": "embeddinggemma",
+   "sets": {
+    "en": {
+     "chunks": 5,
+     "methods": {
+      "keyword": {
+       "hit@1": 0.8636,
+       "hit@3": 1.0,
+       "mrr": 0.9318,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 3,
+       "questions": [
+        {
+         "question": "How long is the warranty on electronics?",
+         "type": "direct",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "How many days do I have to return an item?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "How long does delivery to other cities take?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "What are the phone support hours?",
+         "type": "direct",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "How many days of paid annual leave does a full-time employee get?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "How many days of unused leave carry over to the next year?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "How is each hour of overtime paid?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If my phone breaks, how long am I covered?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "When do I get my money back for something I sent back?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 2
+        },
+        {
+         "question": "Do big orders ship for free?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "If I have a baby, how many days of leave do I get?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 4
+        },
+        {
+         "question": "How many days a week can I work from home?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 4
+        },
+        {
+         "question": "If I'm unwell, how many days can I stay away from work without a medical certificate?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "If I stay late at the office, how is the extra time paid?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "remote work internet costs",
+         "type": "keywords",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "warranty liquid damage",
+         "type": "keywords",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "parcel tracking code",
+         "type": "keywords",
+         "rank": 1,
+         "results": 1
+        },
+        {
+         "question": "sick leave annual allowance",
+         "type": "keywords",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "Is shipping free on a $200 order?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "Are Telegram messages answered within 2 hours?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Is wedding leave 3 days?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "Are office hours 8:30 to 17:00?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "What is the capital of France?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "What is the dollar exchange rate today?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "How do I make lasagna?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 1
+        },
+        {
+         "question": "What is the best programming language for beginners?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "What are the opening hours of the central bank?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 3
+        }
+       ]
+      },
+      "hybrid": {
+       "hit@1": 0.8636,
+       "hit@3": 1.0,
+       "mrr": 0.9318,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 0,
+       "questions": [
+        {
+         "question": "How long is the warranty on electronics?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How many days do I have to return an item?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How long does delivery to other cities take?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "What are the phone support hours?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How many days of paid annual leave does a full-time employee get?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How many days of unused leave carry over to the next year?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How is each hour of overtime paid?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If my phone breaks, how long am I covered?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "When do I get my money back for something I sent back?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "Do big orders ship for free?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If I have a baby, how many days of leave do I get?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "How many days a week can I work from home?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "If I'm unwell, how many days can I stay away from work without a medical certificate?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If I stay late at the office, how is the extra time paid?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "remote work internet costs",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "warranty liquid damage",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "parcel tracking code",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "sick leave annual allowance",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Is shipping free on a $200 order?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Are Telegram messages answered within 2 hours?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Is wedding leave 3 days?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Are office hours 8:30 to 17:00?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "What is the capital of France?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "What is the dollar exchange rate today?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "How do I make lasagna?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "What is the best programming language for beginners?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "What are the opening hours of the central bank?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        }
+       ]
+      }
+     }
+    },
+    "fa": {
+     "chunks": 5,
+     "methods": {
+      "keyword": {
+       "hit@1": 0.8182,
+       "hit@3": 0.9091,
+       "mrr": 0.8636,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 3,
+       "questions": [
+        {
+         "question": "مدت گارانتی کالاهای الکترونیکی چقدر است؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "تا چند روز می‌توانم کالا را مرجوع کنم؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "سفارش‌های شهرستان چند روزه تحویل داده می‌شوند؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "ساعات پاسخ‌گویی پشتیبانی تلفنی چیست؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "سقف مرخصی استحقاقی در سال چند روز است؟",
+         "type": "direct",
+         "rank": 2,
+         "results": 4
+        },
+        {
+         "question": "چند روز از مرخصی استفاده‌نشده به سال بعد منتقل می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "هر ساعت اضافه‌کار با چه ضریبی پرداخت می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر گوشی‌ام خراب شود تا کی ضمانت دارد؟",
+         "type": "paraphrase",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "پول کالایی که پس فرستادم کی به حسابم برمی‌گردد؟",
+         "type": "paraphrase",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "ارسال برای خریدهای گران‌قیمت رایگان است؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "اگر بچه‌دار شوم چند روز مرخصی می‌دهند؟",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "چند روز در هفته می‌شود از خانه کار کرد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "وقتی مریض هستم، چند روز بدون نامه‌ی دکتر می‌توانم سر کار نروم؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر بیشتر از ساعت رسمی بمانم، حقوقش چطور حساب می‌شود؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "هزينه اينترنت دوركاري",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "گارانتي شامل نفوذ مايعات مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "كد رهگيري مرسوله چطور فرستاده مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 1
+        },
+        {
+         "question": "مرخصي استعلاجي از سهميه‌ي مرخصي استحقاقي كم مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سفارش بالای 2 میلیون تومان ارسالش رایگان است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پیام تلگرام ظرف 2 ساعت جواب داده می‌شود؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "مرخصی ازدواج ٣ روز است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "ساعت کاری رسمی 8:30 تا 17 است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پایتخت فرانسه کجاست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "قیمت دلار امروز چند است؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "دستور پخت قورمه‌سبزی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "بهترین زبان برنامه‌نویسی برای شروع چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 2
+        },
+        {
+         "question": "ساعت کاری بانک ملی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        }
+       ]
+      },
+      "hybrid": {
+       "hit@1": 0.9545,
+       "hit@3": 1.0,
+       "mrr": 0.9773,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 0,
+       "questions": [
+        {
+         "question": "مدت گارانتی کالاهای الکترونیکی چقدر است؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "تا چند روز می‌توانم کالا را مرجوع کنم؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سفارش‌های شهرستان چند روزه تحویل داده می‌شوند؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "ساعات پاسخ‌گویی پشتیبانی تلفنی چیست؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سقف مرخصی استحقاقی در سال چند روز است؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "چند روز از مرخصی استفاده‌نشده به سال بعد منتقل می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "هر ساعت اضافه‌کار با چه ضریبی پرداخت می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر گوشی‌ام خراب شود تا کی ضمانت دارد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پول کالایی که پس فرستادم کی به حسابم برمی‌گردد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "ارسال برای خریدهای گران‌قیمت رایگان است؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر بچه‌دار شوم چند روز مرخصی می‌دهند؟",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "چند روز در هفته می‌شود از خانه کار کرد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "وقتی مریض هستم، چند روز بدون نامه‌ی دکتر می‌توانم سر کار نروم؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر بیشتر از ساعت رسمی بمانم، حقوقش چطور حساب می‌شود؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "هزينه اينترنت دوركاري",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "گارانتي شامل نفوذ مايعات مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "كد رهگيري مرسوله چطور فرستاده مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "مرخصي استعلاجي از سهميه‌ي مرخصي استحقاقي كم مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سفارش بالای 2 میلیون تومان ارسالش رایگان است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پیام تلگرام ظرف 2 ساعت جواب داده می‌شود؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "مرخصی ازدواج ٣ روز است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "ساعت کاری رسمی 8:30 تا 17 است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پایتخت فرانسه کجاست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "قیمت دلار امروز چند است؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "دستور پخت قورمه‌سبزی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "بهترین زبان برنامه‌نویسی برای شروع چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "ساعت کاری بانک ملی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "k": 5,
+   "chunk_size": 900,
+   "chunk_overlap": 150,
+   "embedding_model": "qwen3-embedding:0.6b",
+   "sets": {
+    "en": {
+     "chunks": 5,
+     "methods": {
+      "keyword": {
+       "hit@1": 0.8636,
+       "hit@3": 1.0,
+       "mrr": 0.9318,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 3,
+       "questions": [
+        {
+         "question": "How long is the warranty on electronics?",
+         "type": "direct",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "How many days do I have to return an item?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "How long does delivery to other cities take?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "What are the phone support hours?",
+         "type": "direct",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "How many days of paid annual leave does a full-time employee get?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "How many days of unused leave carry over to the next year?",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "How is each hour of overtime paid?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If my phone breaks, how long am I covered?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "When do I get my money back for something I sent back?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 2
+        },
+        {
+         "question": "Do big orders ship for free?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "If I have a baby, how many days of leave do I get?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 4
+        },
+        {
+         "question": "How many days a week can I work from home?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 4
+        },
+        {
+         "question": "If I'm unwell, how many days can I stay away from work without a medical certificate?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "If I stay late at the office, how is the extra time paid?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "remote work internet costs",
+         "type": "keywords",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "warranty liquid damage",
+         "type": "keywords",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "parcel tracking code",
+         "type": "keywords",
+         "rank": 1,
+         "results": 1
+        },
+        {
+         "question": "sick leave annual allowance",
+         "type": "keywords",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "Is shipping free on a $200 order?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "Are Telegram messages answered within 2 hours?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Is wedding leave 3 days?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "Are office hours 8:30 to 17:00?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "What is the capital of France?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "What is the dollar exchange rate today?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "How do I make lasagna?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 1
+        },
+        {
+         "question": "What is the best programming language for beginners?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "What are the opening hours of the central bank?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 3
+        }
+       ]
+      },
+      "hybrid": {
+       "hit@1": 0.8636,
+       "hit@3": 1.0,
+       "mrr": 0.9318,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 0,
+       "questions": [
+        {
+         "question": "How long is the warranty on electronics?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How many days do I have to return an item?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How long does delivery to other cities take?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "What are the phone support hours?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How many days of paid annual leave does a full-time employee get?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How many days of unused leave carry over to the next year?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "How is each hour of overtime paid?",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If my phone breaks, how long am I covered?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "When do I get my money back for something I sent back?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "Do big orders ship for free?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If I have a baby, how many days of leave do I get?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "How many days a week can I work from home?",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "If I'm unwell, how many days can I stay away from work without a medical certificate?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "If I stay late at the office, how is the extra time paid?",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "remote work internet costs",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "warranty liquid damage",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "parcel tracking code",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "sick leave annual allowance",
+         "type": "keywords",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Is shipping free on a $200 order?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Are Telegram messages answered within 2 hours?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Is wedding leave 3 days?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "Are office hours 8:30 to 17:00?",
+         "type": "numbers",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "What is the capital of France?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "What is the dollar exchange rate today?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "How do I make lasagna?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "What is the best programming language for beginners?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "What are the opening hours of the central bank?",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        }
+       ]
+      }
+     }
+    },
+    "fa": {
+     "chunks": 5,
+     "methods": {
+      "keyword": {
+       "hit@1": 0.8182,
+       "hit@3": 0.9091,
+       "mrr": 0.8636,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 3,
+       "questions": [
+        {
+         "question": "مدت گارانتی کالاهای الکترونیکی چقدر است؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "تا چند روز می‌توانم کالا را مرجوع کنم؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "سفارش‌های شهرستان چند روزه تحویل داده می‌شوند؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 3
+        },
+        {
+         "question": "ساعات پاسخ‌گویی پشتیبانی تلفنی چیست؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "سقف مرخصی استحقاقی در سال چند روز است؟",
+         "type": "direct",
+         "rank": 2,
+         "results": 4
+        },
+        {
+         "question": "چند روز از مرخصی استفاده‌نشده به سال بعد منتقل می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "هر ساعت اضافه‌کار با چه ضریبی پرداخت می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر گوشی‌ام خراب شود تا کی ضمانت دارد؟",
+         "type": "paraphrase",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "پول کالایی که پس فرستادم کی به حسابم برمی‌گردد؟",
+         "type": "paraphrase",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "ارسال برای خریدهای گران‌قیمت رایگان است؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "اگر بچه‌دار شوم چند روز مرخصی می‌دهند؟",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "چند روز در هفته می‌شود از خانه کار کرد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "وقتی مریض هستم، چند روز بدون نامه‌ی دکتر می‌توانم سر کار نروم؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر بیشتر از ساعت رسمی بمانم، حقوقش چطور حساب می‌شود؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "هزينه اينترنت دوركاري",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "گارانتي شامل نفوذ مايعات مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 2
+        },
+        {
+         "question": "كد رهگيري مرسوله چطور فرستاده مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 1
+        },
+        {
+         "question": "مرخصي استعلاجي از سهميه‌ي مرخصي استحقاقي كم مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سفارش بالای 2 میلیون تومان ارسالش رایگان است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پیام تلگرام ظرف 2 ساعت جواب داده می‌شود؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "مرخصی ازدواج ٣ روز است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 4
+        },
+        {
+         "question": "ساعت کاری رسمی 8:30 تا 17 است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پایتخت فرانسه کجاست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "قیمت دلار امروز چند است؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "دستور پخت قورمه‌سبزی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 0
+        },
+        {
+         "question": "بهترین زبان برنامه‌نویسی برای شروع چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 2
+        },
+        {
+         "question": "ساعت کاری بانک ملی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        }
+       ]
+      },
+      "hybrid": {
+       "hit@1": 0.9545,
+       "hit@3": 1.0,
+       "mrr": 0.9773,
+       "answerable": 22,
+       "out_of_domain": 5,
+       "out_of_domain_without_results": 0,
+       "questions": [
+        {
+         "question": "مدت گارانتی کالاهای الکترونیکی چقدر است؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "تا چند روز می‌توانم کالا را مرجوع کنم؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سفارش‌های شهرستان چند روزه تحویل داده می‌شوند؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "ساعات پاسخ‌گویی پشتیبانی تلفنی چیست؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سقف مرخصی استحقاقی در سال چند روز است؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "چند روز از مرخصی استفاده‌نشده به سال بعد منتقل می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "هر ساعت اضافه‌کار با چه ضریبی پرداخت می‌شود؟",
+         "type": "direct",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر گوشی‌ام خراب شود تا کی ضمانت دارد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پول کالایی که پس فرستادم کی به حسابم برمی‌گردد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "ارسال برای خریدهای گران‌قیمت رایگان است؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر بچه‌دار شوم چند روز مرخصی می‌دهند؟",
+         "type": "paraphrase",
+         "rank": 2,
+         "results": 5
+        },
+        {
+         "question": "چند روز در هفته می‌شود از خانه کار کرد؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "وقتی مریض هستم، چند روز بدون نامه‌ی دکتر می‌توانم سر کار نروم؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "اگر بیشتر از ساعت رسمی بمانم، حقوقش چطور حساب می‌شود؟",
+         "type": "paraphrase",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "هزينه اينترنت دوركاري",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "گارانتي شامل نفوذ مايعات مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "كد رهگيري مرسوله چطور فرستاده مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "مرخصي استعلاجي از سهميه‌ي مرخصي استحقاقي كم مي‌شود؟",
+         "type": "arabic_keyboard",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "سفارش بالای 2 میلیون تومان ارسالش رایگان است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پیام تلگرام ظرف 2 ساعت جواب داده می‌شود؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "مرخصی ازدواج ٣ روز است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "ساعت کاری رسمی 8:30 تا 17 است؟",
+         "type": "digits",
+         "rank": 1,
+         "results": 5
+        },
+        {
+         "question": "پایتخت فرانسه کجاست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "قیمت دلار امروز چند است؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "دستور پخت قورمه‌سبزی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "بهترین زبان برنامه‌نویسی برای شروع چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        },
+        {
+         "question": "ساعت کاری بانک ملی چیست؟",
+         "type": "out_of_domain",
+         "rank": null,
+         "results": 5
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "machines": [
+  {
+   "job": "answers, hybrid search, shard 1",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    },
+    {
+     "name": "bge-m3:latest",
+     "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+     "size": 1157672605
+    }
+   ]
+  },
+  {
+   "job": "answers, hybrid search, shard 2",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    },
+    {
+     "name": "bge-m3:latest",
+     "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+     "size": 1157672605
+    }
+   ]
+  },
+  {
+   "job": "answers, hybrid search, shard 3",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    },
+    {
+     "name": "bge-m3:latest",
+     "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+     "size": 1157672605
+    }
+   ]
+  },
+  {
+   "job": "answers, hybrid search, shard 4",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    },
+    {
+     "name": "bge-m3:latest",
+     "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+     "size": 1157672605
+    }
+   ]
+  },
+  {
+   "job": "answers, hybrid search, shard 5",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    },
+    {
+     "name": "bge-m3:latest",
+     "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+     "size": 1157672605
+    }
+   ]
+  },
+  {
+   "job": "answers, hybrid search, shard 6",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    },
+    {
+     "name": "bge-m3:latest",
+     "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+     "size": 1157672605
+    }
+   ]
+  },
+  {
+   "job": "answers, keyword search, shard 1",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    }
+   ]
+  },
+  {
+   "job": "answers, keyword search, shard 2",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    }
+   ]
+  },
+  {
+   "job": "answers, keyword search, shard 3",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    }
+   ]
+  },
+  {
+   "job": "answers, keyword search, shard 4",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    }
+   ]
+  },
+  {
+   "job": "answers, keyword search, shard 5",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    }
+   ]
+  },
+  {
+   "job": "answers, keyword search, shard 6",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "gpt-oss:20b",
+     "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+     "size": 13793441566
+    }
+   ]
+  },
+  {
+   "job": "retrieval",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "cores": 4,
+   "memory_gb": 15,
+   "ollama": "0.40.23",
+   "models": [
+    {
+     "name": "embeddinggemma:latest",
+     "digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+     "size": 621875917
+    },
+    {
+     "name": "qwen3-embedding:0.6b",
+     "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+     "size": 639150858
+    },
+    {
+     "name": "bge-m3:latest",
+     "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+     "size": 1157672605
+    }
+   ]
+  }
+ ]
+}
