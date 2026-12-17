@@ -1,0 +1,33 @@
+services:
+  app:
+    build: .
+    image: persian-rag-assistant
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - rag-data:/srv/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # reach Ollama running on the host
+    restart: unless-stopped
+
+  # Optional Telegram/Bale bot by long polling (no public URL needed):
+  #   docker compose --profile bot up -d
+  bot:
+    image: persian-rag-assistant
+    build: .
+    command: ["python", "-m", "app.telegram_polling"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - rag-data:/srv/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    profiles: ["bot"]
+
+volumes:
+  rag-data:

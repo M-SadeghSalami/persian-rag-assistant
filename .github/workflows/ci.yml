@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Test
+        run: pytest
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t persian-rag-assistant .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name app -p 8000:8000 persian-rag-assistant
+          for i in $(seq 1 30); do curl -fs localhost:8000/api/health && break; sleep 1; done
+          curl -fs -F "file=@samples/customer-support-faq.md" localhost:8000/api/documents
+          curl -fs -X POST localhost:8000/api/ask -H 'Content-Type: application/json' \
+            -d '{"question": "مدت گارانتی کالاهای الکترونیکی چقدر است؟"}' | tee answer.json
+          grep -q '۱۸ ماه' answer.json
+      - if: failure()
+        run: docker logs app
