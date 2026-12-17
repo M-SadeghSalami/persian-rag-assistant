@@ -23,6 +23,9 @@ jobs:
         run: ruff check . && ruff format --check .
       - name: Test
         run: pytest
+      - name: Retrieval eval report
+        if: matrix.python-version == '3.12'
+        run: python -m eval.run --markdown | tee -a "$GITHUB_STEP_SUMMARY"
 
   docker:
     needs: test
