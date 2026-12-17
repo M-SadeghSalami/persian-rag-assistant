@@ -1,4 +1,4 @@
-# دستیار پرسش‌وپاسخ روی اسناد فارسی (RAG)
+# Persian document Q&A assistant (RAG)
 
 [![CI](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/codeql.yml/badge.svg)](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/codeql.yml)
@@ -6,29 +6,31 @@
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-اسناد سازمان را (PDF، Word، متن) بارگذاری کنید و درباره‌شان سؤال بپرسید. جواب فقط از روی همین اسناد ساخته می‌شود و کنار هر جمله، شماره‌ی بخشی از سند که جواب از آن آمده نوشته می‌شود. همین دستیار از سه راه در دسترس است: صفحه‌ی وب، ربات تلگرام یا بله، و API برای اتصال به n8n و CRM.
+Upload your organization's documents (PDF, Word, plain text) and ask questions about them. Answers come only from those documents, and each sentence is followed by the number of the passage it came from. The same assistant is available in three ways: a web page, a Telegram or Bale bot, and an API for n8n and CRM integrations.
 
-**[نسخه‌ی نمایشی را در مرورگر امتحان کنید](https://m-sadeghsalami.github.io/persian-rag-assistant/)**. این نسخه بدون سرور و بدون مدل زبانی، در حالت فقط جست‌وجو روی دو سند نمونه کار می‌کند. [جزئیات](#نسخه‌ی-نمایشی-در-مرورگر)
+The assistant is built for Persian documents and Persian-speaking users, so the UI, the screenshots and the sample documents are in Persian on purpose.
 
-![صفحه‌ی وب دستیار](docs/screenshot.png)
+**[Try the demo in your browser](https://m-sadeghsalami.github.io/persian-rag-assistant/)**. It runs without a server or a language model, in search-only mode over two sample documents. [Details](#browser-demo)
 
-*در این تصویر هیچ مدل زبانی تنظیم نشده و برنامه در «حالت جست‌وجو» مرتبط‌ترین بخش‌های اسناد را با منبع نشان می‌دهد. با تنظیم یک مدل، بالای همین منابع جواب نوشته‌شده با ارجاع می‌آید.*
+![The assistant's web page](docs/screenshot.png)
 
-## ویژگی‌ها
+*No language model is configured in this screenshot, so the app runs in search mode and shows the most relevant passages from the documents, with their sources. With a model configured, a written answer with citations appears above these sources.*
 
-- **فارسیِ درست:** نرمال‌سازی «ي/ی» و «ك/ک»، ارقام فارسی و عربی، اعراب، نیم‌فاصله و حروف به‌هم‌ریخته‌ی PDF. سؤالی که با کیبورد عربی تایپ شده هم جواب می‌گیرد.
-- **جست‌وجوی BM25 با SQLite FTS5:** بدون نیاز به سرویس جداگانه. اگر embedding تنظیم شود، **جست‌وجوی ترکیبی** با Reciprocal Rank Fusion انجام می‌شود.
-- **پاسخ با ارجاع:** مدل فقط از بخش‌های پیداشده جواب می‌دهد، منبع هر جمله را با `[1]` می‌نویسد و اگر جواب در اسناد نباشد، همین را می‌گوید.
-- **مقاوم در برابر prompt injection:** متن اسناد به مدل به‌عنوان «داده» داده می‌شود، نه دستور.
-- **انتخاب آزاد مدل:**
-  - Claude از طریق SDK رسمی Anthropic، با fallback خودکار در صورت امتناع مدل
-  - هر سرور سازگار با OpenAI، مثل **Ollama برای اجرای کاملاً محلی**
-  - بدون هیچ مدلی، در حالت جست‌وجو
-- **ربات تلگرام یا بله:** با webhook یا long polling. حالت polling آدرس عمومی و HTTPS لازم ندارد.
-- **اتصال به n8n و CRM:** هم ورودی (API با کلید) و هم خروجی (webhook برای هر سؤالِ پاسخ‌داده‌شده). یک [workflow آماده‌ی n8n](#نمونه‌ی-آماده-گزارش-هر-سؤال-در-تلگرام) هم هست که در CI داخل n8n اجرا و امتحان می‌شود.
-- **آماده‌ی استقرار:** Docker و Docker Compose، اجرای بدون دسترسی root، healthcheck، و CI در GitHub Actions که تست‌ها را اجرا می‌کند و کانتینر را می‌سازد و امتحان می‌کند.
+## Features
 
-## معماری
+- **Persian text handling:** normalizes the Arabic and Persian forms of letters (ي/ی, ك/ک), Persian and Arabic digits, diacritics, the half-space (zero-width non-joiner) and letters scrambled by PDF extraction. A question typed on an Arabic keyboard still gets an answer.
+- **BM25 search with SQLite FTS5:** no separate search service needed. If embeddings are configured, **hybrid search** combines both with Reciprocal Rank Fusion.
+- **Answers with citations:** the model answers only from the retrieved passages, cites the source of each sentence as `[1]`, and says so when the answer is not in the documents.
+- **Prompt-injection hardening:** document text goes to the model as data, not as instructions.
+- **Your choice of model:**
+  - Claude through Anthropic's official SDK, with automatic fallback when the model refuses
+  - Any OpenAI-compatible server, such as **Ollama for fully local use**
+  - No model at all, in search mode
+- **Telegram or Bale bot:** with a webhook or long polling. Polling needs no public address and no HTTPS. Bale is an Iranian messenger whose Bot API follows Telegram's.
+- **n8n and CRM integration:** inbound (an API with a key) and outbound (a webhook for every answered question). A [ready-made n8n workflow](#example-workflow-report-each-question-to-telegram) is included, and CI runs and tests it inside n8n.
+- **Ready to deploy:** Docker and Docker Compose, runs without root, a healthcheck, and CI on GitHub Actions that runs the tests, then builds and tries the container.
+
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -42,49 +44,49 @@ flowchart LR
     API -->|question.answered| W[Outbound webhook]
 ```
 
-1. **بارگذاری:** متن از فایل بیرون کشیده و تمیز می‌شود، روی مرز جمله‌ها به بخش‌های همپوشان تقسیم می‌شود و در SQLite ایندکس می‌شود.
-2. **جست‌وجو:** سؤال نرمال می‌شود و کلمه‌های پرتکرار (مثل «در»، «است») حذف می‌شوند. بعد BM25، و اگر فعال باشد جست‌وجوی برداری، مرتبط‌ترین بخش‌ها را پیدا می‌کنند.
-3. **پاسخ:** بخش‌های شماره‌دار به مدل داده می‌شوند و جواب همراه با منابعش برمی‌گردد.
+1. **Upload:** the text is extracted from the file and cleaned, split into overlapping chunks at sentence boundaries, and indexed in SQLite.
+2. **Search:** the question is normalized, and very common words (such as «در», "in", and «است», "is") are removed. Then BM25, plus vector search if enabled, finds the most relevant chunks.
+3. **Answer:** the numbered chunks go to the model, and the answer comes back with its sources.
 
-## راه‌اندازی سریع
+## Quick start
 
-### با ایمیج آماده
+### Ready-made image
 
 ```bash
 docker run -d -p 8000:8000 -v rag-data:/srv/data ghcr.io/m-sadeghsalami/persian-rag-assistant:1.0.0
 ```
 
-ایمیج برای linux/amd64 و linux/arm64 ساخته شده است. برای تنظیم مدل زبانی، `--env-file .env` را هم اضافه کنید. هر نسخه با یک tag در GitHub منتشر می‌شود. ایمیج منتشرشده، پیش از ساختن release، با یک سند نمونه و یک سؤال امتحان می‌شود. فهرست تغییرات در [CHANGELOG.md](CHANGELOG.md) است.
+The image is built for linux/amd64 and linux/arm64. To configure a language model, also add `--env-file .env`. Each version is published from a tag on GitHub. Before the release is created, the published image is tested with a sample document and a question. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-### با Docker، از روی کد
+### Docker, from source
 
 ```bash
-cp .env.example .env        # کلید مدل یا آدرس Ollama را در .env بنویسید (اختیاری)
+cp .env.example .env        # put a model key or your Ollama URL in .env (optional)
 docker compose up -d --build
 ```
 
-صفحه‌ی وب روی `http://localhost:8000` و مستندات API روی `http://localhost:8000/docs` باز می‌شود. دو سند نمونه در پوشه‌ی `samples/` هست که می‌توانید برای امتحان بارگذاری کنید.
+The web page opens at `http://localhost:8000` and the API documentation at `http://localhost:8000/docs`. The `samples/` folder has two sample documents you can upload to try it.
 
-### بدون Docker
+### Without Docker
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # در ویندوز: .venv\Scripts\activate
+source .venv/bin/activate          # on Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 uvicorn app.main:get_app --factory --reload
 ```
 
-## انتخاب مدل زبانی
+## Choosing a language model
 
-| حالت | تنظیم در `.env` |
+| Mode | Setting in `.env` |
 |---|---|
-| Claude | `ANTHROPIC_API_KEY=...` (مدل پیش‌فرض: `claude-opus-5-5`) |
-| Claude از طریق gateway | به‌علاوه‌ی `ANTHROPIC_BASE_URL=...`، و در صورت نیاز `ANTHROPIC_FALLBACKS=false` |
-| Ollama، کاملاً محلی | `LLM_PROVIDER=openai`، `OPENAI_BASE_URL=http://host.docker.internal:11434/v1`، `OPENAI_API_KEY=ollama`، `LLM_MODEL=qwen2.5:7b` |
-| هر سرور سازگار با OpenAI | `LLM_PROVIDER=openai`، `OPENAI_BASE_URL`، `OPENAI_API_KEY`، `LLM_MODEL` |
-| بدون مدل | هیچ‌کدام. جواب‌ها در حالت جست‌وجو برمی‌گردند |
+| Claude | `ANTHROPIC_API_KEY=...` (default model: `claude-opus-5-5`) |
+| Claude through a gateway | Also `ANTHROPIC_BASE_URL=...`, and `ANTHROPIC_FALLBACKS=false` if needed |
+| Ollama, fully local | `LLM_PROVIDER=openai`, `OPENAI_BASE_URL=http://host.docker.internal:11434/v1`, `OPENAI_API_KEY=ollama`, `LLM_MODEL=qwen2.5:7b` |
+| Any OpenAI-compatible server | `LLM_PROVIDER=openai`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `LLM_MODEL` |
+| No model | None. Answers come back in search mode |
 
-برای جست‌وجوی ترکیبی، یک مدل embedding سازگار با OpenAI تنظیم کنید. مثلاً مدل چندزبانه‌ی `bge-m3` روی Ollama که فارسی را هم پوشش می‌دهد:
+For hybrid search, configure an OpenAI-compatible embedding model. For example, the multilingual `bge-m3` on Ollama also covers Persian:
 
 ```env
 EMBEDDING_MODEL=bge-m3
@@ -92,21 +94,21 @@ EMBEDDING_BASE_URL=http://host.docker.internal:11434/v1
 EMBEDDING_API_KEY=ollama
 ```
 
-همه‌ی تنظیم‌ها با توضیح در [`.env.example`](.env.example) آمده‌اند.
+Every setting is documented in [`.env.example`](.env.example).
 
 ## API
 
 ```bash
-# بارگذاری سند
+# Upload a document
 curl -F "file=@samples/customer-support-faq.md" http://localhost:8000/api/documents
 
-# پرسیدن سؤال
+# Ask a question ("How many days do I have to return an item?")
 curl -X POST http://localhost:8000/api/ask \
   -H "Content-Type: application/json" \
   -d '{"question": "تا چند روز می‌توانم کالا را مرجوع کنم؟"}'
 ```
 
-ساختار جواب (متن جواب در این نمونه برای توضیح نوشته شده است):
+The response looks like this (the answer text in this example is written for illustration):
 
 ```json
 {
@@ -117,35 +119,37 @@ curl -X POST http://localhost:8000/api/ask \
 }
 ```
 
-| مسیر | کار |
+*In English, the answer reads "Up to 7 days after receiving the item, provided it is unused and the packaging is intact [1]", and the source is the sample document "Customer support guide: frequently asked questions".*
+
+| Route | Purpose |
 |---|---|
-| `GET /api/health` | وضعیت سرور و مدل |
-| `GET /api/documents` | فهرست اسناد |
-| `POST /api/documents` | بارگذاری سند (`file` و `title` اختیاری) |
-| `DELETE /api/documents/{id}` | حذف سند |
-| `POST /api/ask` | پرسش: `{"question": "..."}` |
-| `POST /telegram/webhook/{secret}` | دریافت پیام‌های ربات |
+| `GET /api/health` | Server and model status |
+| `GET /api/documents` | List documents |
+| `POST /api/documents` | Upload a document (`file`, and an optional `title`) |
+| `DELETE /api/documents/{id}` | Delete a document |
+| `POST /api/ask` | Ask a question: `{"question": "..."}` |
+| `POST /telegram/webhook/{secret}` | Receive bot messages |
 
-اگر `API_KEY` تنظیم شود، همه‌ی مسیرهای `/api` به‌جز `health` هدر `X-API-Key` لازم دارند.
+If `API_KEY` is set, every `/api` route except `health` requires the `X-API-Key` header.
 
-## ربات تلگرام یا بله
+## Telegram or Bale bot
 
-ساده‌ترین راه long polling است که آدرس عمومی لازم ندارد:
+The simplest way is long polling, which needs no public address:
 
 ```bash
-# در .env:  TELEGRAM_BOT_TOKEN=...   (برای بله: TELEGRAM_API_BASE=https://tapi.bale.ai)
+# in .env:  TELEGRAM_BOT_TOKEN=...   (for Bale: TELEGRAM_API_BASE=https://tapi.bale.ai)
 python -m app.telegram_polling
-# یا با Docker:
+# or with Docker:
 docker compose --profile bot up -d
 ```
 
-برای webhook، مقدار `TELEGRAM_WEBHOOK_SECRET` را تنظیم کنید و آدرس `https://your-domain/telegram/webhook/<SECRET>` را با متد `setWebhook` به Bot API بدهید.
+For a webhook, set `TELEGRAM_WEBHOOK_SECRET` and register `https://your-domain/telegram/webhook/<SECRET>` with the Bot API's `setWebhook` method.
 
-## اتصال به n8n و CRM
+## n8n and CRM integration
 
-**ورودی:** در n8n یک نود HTTP Request با متد `POST` به آدرس `/api/ask` بسازید. هدر `X-API-Key` را بگذارید و بدنه را `{"question": "{{ $json.message }}"}` قرار دهید. فیلدهای `answer` و `sources` جواب را می‌شود به هر نود بعدی داد، مثلاً پیام واتساپ یا ثبت در CRM.
+**Inbound:** in n8n, add an HTTP Request node that sends a `POST` to `/api/ask`. Set the `X-API-Key` header and use `{"question": "{{ $json.message }}"}` as the body. You can pass the `answer` and `sources` fields of the response to any next node, for example to send a WhatsApp message or create a CRM record.
 
-**خروجی:** اگر `OUTBOUND_WEBHOOK_URL` تنظیم شود، بعد از هر جواب چنین رویدادی به آن آدرس فرستاده می‌شود. اگر `OUTBOUND_WEBHOOK_SECRET` هم تنظیم شده باشد، در هدر `X-Webhook-Secret` می‌آید.
+**Outbound:** if `OUTBOUND_WEBHOOK_URL` is set, an event like this goes to that URL after every answer. If `OUTBOUND_WEBHOOK_SECRET` is also set, it is sent in the `X-Webhook-Secret` header.
 
 ```json
 {
@@ -161,114 +165,114 @@ docker compose --profile bot up -d
 }
 ```
 
-خرابی این webhook هیچ‌وقت جواب کاربر را خراب نمی‌کند و فقط در لاگ ثبت می‌شود.
+A failing webhook never breaks the user's answer; the failure is only logged.
 
-### نمونه‌ی آماده: گزارش هر سؤال در تلگرام
+### Example workflow: report each question to Telegram
 
-فایل [`n8n/question-answered-to-telegram.json`](n8n/question-answered-to-telegram.json) یک workflow آماده‌ی n8n است. رویداد `question.answered` را می‌گیرد، هدر `X-Webhook-Secret` را بررسی می‌کند و سؤال، جواب و منابع را در یک چت تلگرام گزارش می‌دهد. اگر جواب سؤالی در اسناد نباشد، پیام با هشدار مشخص می‌شود.
+[`n8n/question-answered-to-telegram.json`](n8n/question-answered-to-telegram.json) is a ready-made n8n workflow. It receives the `question.answered` event, checks the `X-Webhook-Secret` header and posts the question, the answer and the sources to a Telegram chat. If the answer to a question is not in the documents, the message is marked with a warning.
 
-1. فایل را در n8n وارد کنید (Import from File).
-2. برای نود **Question answered** یک credential از نوع **Header Auth** بسازید:
+1. Import the file into n8n (Import from File).
+2. For the **Question answered** node, create a **Header Auth** credential:
    - Name: `X-Webhook-Secret`
-   - Value: همان `OUTBOUND_WEBHOOK_SECRET` برنامه
+   - Value: the app's `OUTBOUND_WEBHOOK_SECRET`
 
-   درخواستی که این هدر را نداشته باشد یا مقدارش اشتباه باشد، جواب 403 می‌گیرد.
-3. برای نود **Send to Telegram** یک credential از نوع **Telegram API** بسازید و **Chat ID** را وارد کنید. این credential فیلد Base URL هم دارد و برای بله می‌شود آن را `https://tapi.bale.ai` گذاشت، ولی این حالت امتحان نشده است.
-4. workflow را منتشر (Publish) کنید. مقدار `OUTBOUND_WEBHOOK_URL` را آدرس production همین webhook بگذارید که به `/webhook/question-answered` ختم می‌شود.
+   A request without this header, or with a wrong value, gets a 403.
+3. For the **Send to Telegram** node, create a **Telegram API** credential and enter the **Chat ID**. The credential also has a Base URL field that can be set to `https://tapi.bale.ai` for Bale, but that setup is untested.
+4. Publish the workflow. Set `OUTBOUND_WEBHOOK_URL` to this webhook's production URL, which ends in `/webhook/question-answered`.
 
-**آزمون در CI:**
+**Tested in CI:**
 
-1. این فایل در n8n نسخه‌ی 3.6.6 (ایمیج رسمی Docker) وارد و با credentialهای آزمایشی منتشر می‌شود.
-2. رویداد نمونه‌ی [`n8n/sample-event.json`](n8n/sample-event.json) سه بار به آن فرستاده می‌شود: بدون هدر، با مقدار اشتباه و با مقدار درست.
-3. دو درخواست اول 403 می‌گیرند. فقط سومی به یک API جعلی تلگرام می‌رسد و متن پیامش بررسی می‌شود.
+1. The file is imported into n8n 3.6.6 (the official Docker image) and published with test credentials.
+2. The sample event [`n8n/sample-event.json`](n8n/sample-event.json) is sent to it three times: without the header, with a wrong value and with the right value.
+3. The first two requests get a 403. Only the third reaches a fake Telegram API, and the text of its message is checked.
 
-یک تست هم بررسی می‌کند که رویداد نمونه همان ساختاری را دارد که برنامه می‌فرستد.
+A test also checks that the sample event has the same shape as the events the app sends.
 
-## ارزیابی کیفیت جست‌وجو
+## Retrieval evaluation
 
-پوشه‌ی [`eval/`](eval/) مجموعه‌ای از ۲۷ سؤال دست‌نویس روی دو سند نمونه دارد:
+The [`eval/`](eval/) folder has 27 hand-written questions about the two sample documents:
 
-- ۲۲ سؤال که جوابشان در اسناد هست:
-  - ۷ سؤال با همان کلمه‌های سند
-  - ۷ سؤال با کلمه‌های دیگر
-  - ۴ سؤال تایپ‌شده با کیبورد عربی
-  - ۴ سؤال با ارقام لاتین یا عربی
-- ۵ سؤال بی‌ربط که نباید نتیجه‌ای بدهند.
+- 22 questions whose answers are in the documents:
+  - 7 use the document's own words
+  - 7 use different words
+  - 4 are typed on an Arabic keyboard
+  - 4 use Latin or Arabic digits
+- 5 unrelated questions that should return no results.
 
-برای هر سؤال، سند درست و عبارتی که باید در بخش پیداشده باشد مشخص شده است.
+Each question names the right document and a phrase that the retrieved chunk must contain.
 
 ```bash
 python -m eval.run
 ```
 
-نتیجه‌ی جست‌وجوی کلیدواژه‌ای (BM25) با تنظیم پیش‌فرض: اندازه‌ی بخش ۹۰۰ نویسه و همپوشانی ۱۵۰ نویسه، که دو سند را به ۵ بخش تقسیم می‌کند، و ۵ نتیجه برای هر سؤال.
+Results for keyword search (BM25) with the default settings: 900-character chunks with a 150-character overlap, which split the two documents into 5 chunks, and 5 results per question.
 
-| معیار | مقدار |
+| Metric | Value |
 |---|---|
-| hit@1 (بخش درست، اولین نتیجه است) | 0.82 |
+| hit@1 (the right chunk is the first result) | 0.82 |
 | hit@3 | 0.91 |
 | MRR | 0.86 |
-| سؤال بی‌ربطی که نتیجه‌ای نداد | ۳ از ۵ |
+| Unrelated questions that returned no results | 3 of 5 |
 
-- همه‌ی سؤال‌های کیبورد عربی و ارقام لاتین یا عربی در رتبه‌ی اول پیدا می‌شوند. این کار نرمال‌سازی متن است.
-- دو سؤالی که با کلمه‌های کاملاً متفاوت پرسیده شده‌اند، مثل «ضمانت گوشی» به‌جای «گارانتی»، پیدا نمی‌شوند، چون جست‌وجوی کلیدواژه‌ای به کلمه‌ی مشترک نیاز دارد. جست‌وجوی ترکیبی با embedding برای همین حالت ساخته شده، ولی هنوز با یک مدل embedding واقعی سنجیده نشده است.
-- دو سؤال بی‌ربط با اسناد کلمه‌ی مشترک دارند و نتیجه برمی‌گردانند، مثل «ساعت کاری بانک ملی». در این حالت، تشخیص اینکه جواب در اسناد نیست با مدل زبانی است.
+- Every question typed on an Arabic keyboard or written with Latin or Arabic digits is found at rank 1, thanks to text normalization.
+- Two questions that use completely different words, such as «ضمانت گوشی» ("phone guarantee") instead of «گارانتی» ("warranty"), are not found, because keyword search needs a shared word. Hybrid search with embeddings is built for this case, but it has not yet been measured with a real embedding model.
+- Two unrelated questions share words with the documents and return results, such as «ساعت کاری بانک ملی» ("Bank Melli's opening hours"). In this case, it is the language model's job to tell that the answer is not in the documents.
 
-این ارزیابی جزو تست‌ها هم اجرا می‌شود. اگر کیفیت جست‌وجو کمی پایین‌تر از همین اعداد بیاید، تست شکست می‌خورد. گزارش کامل هر اجرا هم در خلاصه‌ی CI نوشته می‌شود.
+The evaluation also runs as a test, which fails if retrieval quality falls clearly below these numbers (the thresholds are hit@1 0.77, hit@3 0.86 and MRR 0.80). CI also writes the full report of every run to the job summary.
 
-## نسخه‌ی نمایشی در مرورگر
+## Browser demo
 
-[نسخه‌ی نمایشی](https://m-sadeghsalami.github.io/persian-rag-assistant/) همان صفحه‌ی وب برنامه است که بدون سرور روی GitHub Pages اجرا می‌شود:
+The [demo](https://m-sadeghsalami.github.io/persian-rag-assistant/) is the app's own web page, running on GitHub Pages without a server:
 
-- دو سند نمونه با همان کد سرور بخش‌بندی و ایندکس می‌شوند. بخش‌ها و توکن‌هایی که SQLite FTS5 برایشان ذخیره کرده، در یک فایل JSON کنار صفحه قرار می‌گیرند.
-- جست‌وجو در خود مرورگر انجام می‌شود. [`demo/search.js`](demo/search.js) نرمال‌سازی سؤال و رتبه‌بندی `bm25()` در FTS5 را به JavaScript برگردانده است.
-- یک تست این کد را با Node روی همه‌ی سؤال‌های ارزیابی و چند حالت خاص اجرا می‌کند. رتبه‌بندی و امتیازها باید با خود SQLite یکی باشند.
-- این نسخه مدل زبانی ندارد و بارگذاری و حذف سند در آن غیرفعال است.
+- The same server code chunks and indexes the two sample documents. The chunks, and the tokens SQLite FTS5 stored for them, go into a JSON file next to the page.
+- Search runs in the browser. [`demo/search.js`](demo/search.js) ports the question normalization and FTS5's `bm25()` ranking to JavaScript.
+- A test runs this code with Node on every evaluation question and on some edge cases. The ranking and the scores must match SQLite's own.
+- The demo has no language model, and uploading and deleting documents are turned off.
 
-## تست
+## Tests
 
 ```bash
 pytest
 ruff check .
 ```
 
-تست‌ها به هیچ کلید یا سرویس بیرونی نیاز ندارند. مدل، embedding و API تلگرام با نسخه‌های جعلی جایگزین می‌شوند. کد اتصال به Claude و سرورهای سازگار با OpenAI هم با سرور HTTP شبیه‌سازی‌شده تست می‌شود، از ساختن درخواست تا خواندن جواب و مدیریت خطا. در CI این کارها هم انجام می‌شود:
+The tests need no keys and no external services. The model, the embeddings and the Telegram API are replaced with fakes. The code that talks to Claude and to OpenAI-compatible servers is also tested against a simulated HTTP server, from building the request to reading the response and handling errors. CI also does the following:
 
-- کانتینر Docker ساخته و با یک سؤال واقعی امتحان می‌شود.
-- workflow نمونه داخل n8n اجرا می‌شود.
-- CodeQL کد Python و JavaScript را بررسی می‌کند.
+- Builds the Docker container and tries it with a real question.
+- Runs the example workflow inside n8n.
+- Scans the Python and JavaScript code with CodeQL.
 
-## ساختار پروژه
+## Project structure
 
 ```text
 app/
-  main.py              FastAPI: API، صفحه‌ی وب، webhook ربات
-  rag.py               بارگذاری، جست‌وجو، ساخت پرامپت و پاسخ
-  store.py             SQLite + FTS5 و بردارها
-  text.py              نرمال‌سازی فارسی، توکن‌سازی، بخش‌بندی متن
-  extract.py           استخراج متن از PDF، DOCX، TXT و MD
-  llm.py               Claude و مدل‌های سازگار با OpenAI، embedding
-  integrations.py      ربات تلگرام/بله و webhook خروجی
-  telegram_polling.py  اجرای ربات با long polling
-  static/              صفحه‌ی وب (HTML، CSS و JavaScript بدون فریم‌ورک)
-samples/               دو سند نمونه‌ی ساختگی
-eval/                  ارزیابی کیفیت جست‌وجو: سؤال‌ها و اسکریپت
-n8n/                   workflow نمونه‌ی n8n و رویداد نمونه
-demo/                  نسخه‌ی نمایشی: جست‌وجو در JavaScript و ساخت صفحه
-tests/                 تست‌ها
+  main.py              FastAPI: API, web page, bot webhook
+  rag.py               Upload, search, prompt building and answering
+  store.py             SQLite + FTS5 and vectors
+  text.py              Persian normalization, tokenization, chunking
+  extract.py           Text extraction from PDF, DOCX, TXT and MD
+  llm.py               Claude and OpenAI-compatible models, embeddings
+  integrations.py      Telegram/Bale bot and outbound webhook
+  telegram_polling.py  Runs the bot with long polling
+  static/              Web page (HTML, CSS and JavaScript, no framework)
+samples/               Two fictional sample documents
+eval/                  Retrieval evaluation: questions and script
+n8n/                   Example n8n workflow and sample event
+demo/                  Browser demo: search in JavaScript and page build
+tests/                 Tests
 ```
 
-## محدودیت‌ها و قدم‌های بعدی
+## Limitations and next steps
 
-- PDFهای اسکن‌شده متن ندارند و OCR لازم دارند. بعضی PDFهای فارسی هم ترتیب حروف را هنگام استخراج به‌هم می‌ریزند.
-- جست‌وجوی برداری brute-force است و برای چند هزار بخش کافی است. برای حجم بیشتر، pgvector یا Qdrant مناسب‌ترند.
-- هر سؤال مستقل است و گفتگو حافظه ندارد.
-- یک کلید API برای کل سرور است و جداسازی کاربران یا سازمان‌ها ندارد.
+- Scanned PDFs have no text layer and need OCR. Some Persian PDFs also scramble the order of letters during extraction.
+- Vector search is brute force, which is enough for a few thousand chunks. For more, pgvector or Qdrant is a better fit.
+- Each question stands alone; there is no conversation memory.
+- One API key covers the whole server; users and organizations are not separated.
 
-## درباره‌ی ساخت
+## How this was built
 
-این پروژه با کمک ابزارهای هوش مصنوعی (Claude Code) نوشته شده است. همه‌ی بخش‌ها با تست خودکار بررسی شده‌اند و جریان کامل برنامه، از بارگذاری تا جواب، روی سرور واقعی اجرا و امتحان شده است.
+This project was written with the help of AI tools (Claude Code). Every part is checked by automated tests, and the full flow, from upload to answer, has been tried on a real running server.
 
-## مجوز
+## License
 
 [MIT](LICENSE)

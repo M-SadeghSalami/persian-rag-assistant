@@ -1,31 +1,29 @@
-# امنیت
+# Security policy
 
-To report a vulnerability, use GitHub's private vulnerability reporting: **Security → Report a vulnerability**. Please do not open a public issue.
+## Reporting a vulnerability
 
-## گزارش آسیب‌پذیری
+If you find a security problem, report it privately with **Report a vulnerability** on this repository's **Security** tab. Please do not open a public issue for a security problem. Fixes are made on the latest version of the `main` branch.
 
-اگر مشکل امنیتی پیدا کردید، از گزینه‌ی **Report a vulnerability** در تب **Security** همین مخزن گزارش بدهید تا گزارش خصوصی بماند. لطفاً برای مشکل امنیتی issue عمومی باز نکنید. اصلاح‌ها روی آخرین نسخه‌ی شاخه‌ی `main` انجام می‌شوند.
+## What the API key protects
 
-## کلید API چه چیزی را محافظت می‌کند
+If `API_KEY` is set, these routes require the `X-API-Key` header with the same value. The key is compared in constant time.
 
-اگر `API_KEY` تنظیم شود، این مسیرها هدر `X-API-Key` با همان مقدار را لازم دارند. مقایسه‌ی کلید با زمان ثابت انجام می‌شود.
+- `GET /api/documents`: list documents
+- `POST /api/documents`: upload a document
+- `DELETE /api/documents/{id}`: delete a document
+- `POST /api/ask`: ask a question; the response contains text from parts of the documents
 
-- `GET /api/documents`: فهرست اسناد
-- `POST /api/documents`: بارگذاری سند
-- `DELETE /api/documents/{id}`: حذف سند
-- `POST /api/ask`: پرسش، که متن بخش‌هایی از اسناد را برمی‌گرداند
+These are available without a key:
 
-این‌ها بدون کلید در دسترس‌اند:
+- **`GET /api/health`:** the language model provider, the model name, whether hybrid search is on, and whether a key is required.
+- **The web page and `/docs`:** only static files and the API documentation. They show no data, because the page's own requests also need the key.
+- **`POST /telegram/webhook/{secret}`:** protected by `TELEGRAM_WEBHOOK_SECRET` in the URL; a wrong value returns 404.
 
-- **`GET /api/health`:** نوع سرویس مدل زبانی، نام مدل، فعال بودن جست‌وجوی ترکیبی و اینکه کلید لازم است یا نه.
-- **صفحه‌ی وب و `/docs`:** فقط فایل‌های ثابت و مستندات API. داده‌ای را نشان نمی‌دهند، چون درخواست‌های خود صفحه هم کلید لازم دارند.
-- **`POST /telegram/webhook/{secret}`:** با `TELEGRAM_WEBHOOK_SECRET` در آدرس محافظت می‌شود و با مقدار اشتباه 404 برمی‌گرداند.
+Without `API_KEY`, anyone with network access to the server can read, add or delete documents. Do not put the server on the internet without a key.
 
-بدون `API_KEY`، هر کسی که به سرور دسترسی شبکه‌ای داشته باشد می‌تواند اسناد را بخواند، اضافه کند یا حذف کند. پس سرور را بدون کلید روی اینترنت نگذارید.
+## Deployment notes
 
-## نکته‌های استقرار
-
-- سرور را پشت HTTPS (مثلاً یک reverse proxy) اجرا کنید، چون کلید در هدر هر درخواست فرستاده می‌شود.
-- یک کلید برای کل سرور است و کاربران یا سازمان‌ها از هم جدا نمی‌شوند. صفحه‌ی وب کلید را در `localStorage` مرورگر نگه می‌دارد.
-- `OUTBOUND_WEBHOOK_SECRET` در هدر `X-Webhook-Secret` به گیرنده‌ی webhook فرستاده می‌شود. گیرنده باید آن را بررسی کند. workflow نمونه‌ی n8n این کار را با Header Auth انجام می‌دهد.
-- متن اسناد به‌عنوان داده به مدل داده می‌شود، نه دستور. این کار خطر prompt injection را کم می‌کند، ولی از بین نمی‌برد. فقط اسنادی را بارگذاری کنید که منبعشان را می‌شناسید.
+- Run the server behind HTTPS (for example, behind a reverse proxy), because the key is sent in a header with every request.
+- One key covers the whole server; users and organizations are not separated. The web page keeps the key in the browser's `localStorage`.
+- `OUTBOUND_WEBHOOK_SECRET` is sent to the webhook receiver in the `X-Webhook-Secret` header. The receiver must check it. The example n8n workflow does this with Header Auth.
+- Document text goes to the model as data, not as instructions. This lowers the risk of prompt injection but does not remove it. Only upload documents from sources you know.

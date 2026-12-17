@@ -1,17 +1,17 @@
-# تغییرات
+# Changelog
 
 ## [1.0.0] - 2026-12-17
 
-نخستین نسخه.
+First release.
 
-- **پرسش‌وپاسخ روی اسناد فارسی:**
-  - بارگذاری PDF، DOCX، TXT و MD
-  - جواب با ذکر منبع، از Claude یا هر مدل سازگار با OpenAI (از جمله Ollama)
-  - بدون مدل زبانی، در حالت فقط جست‌وجو
-- **جست‌وجو:**
-  - نرمال‌سازی متن فارسی و جست‌وجوی BM25 با SQLite FTS5
-  - جست‌وجوی ترکیبی با embedding، اختیاری
-- **راه‌های دسترسی:** صفحه‌ی وب، API با کلید، ربات تلگرام یا بله (webhook یا long polling) و webhook خروجی برای n8n و CRM.
-- **workflow آماده‌ی n8n:** گزارش هر سؤال در تلگرام. در CI داخل n8n 3.6.6 اجرا و امتحان می‌شود.
-- **ارزیابی کیفیت جست‌وجو:** ۲۷ سؤال روی اسناد نمونه. نتیجه‌ی جست‌وجوی کلیدواژه‌ای: hit@1 0.82، hit@3 0.91 و MRR 0.86.
-- **استقرار:** ایمیج Docker برای linux/amd64 و linux/arm64، Docker Compose، و CI با تست‌ها، CodeQL و Dependabot.
+- **Question answering over Persian documents:**
+  - Upload of PDF, DOCX, TXT and MD files
+  - Answers with cited sources, from Claude or any OpenAI-compatible model (including Ollama)
+  - A search-only mode without a language model
+- **Search:**
+  - Persian text normalization and BM25 search with SQLite FTS5
+  - Optional hybrid search with embeddings
+- **Access:** a web page, an API with a key, a Telegram or Bale bot (webhook or long polling), and an outbound webhook for n8n and CRMs.
+- **Ready-made n8n workflow:** reports every question to Telegram. CI runs and tests it inside n8n 3.6.6.
+- **Retrieval evaluation:** 27 questions about the sample documents. Keyword search results: hit@1 0.82, hit@3 0.91 and MRR 0.86.
+- **Deployment:** a Docker image for linux/amd64 and linux/arm64, Docker Compose, and CI with tests, CodeQL and Dependabot.
