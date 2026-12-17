@@ -63,7 +63,7 @@ def create_app(
         yield
         await http.aclose()
 
-    app = FastAPI(title="Document Q&A Assistant", version="1.1.0", lifespan=lifespan)
+    app = FastAPI(title="Document Q&A Assistant", version="1.2.0", lifespan=lifespan)
     app.state.rag = rag
 
     def require_key(x_api_key: Annotated[str | None, Header()] = None) -> None:
