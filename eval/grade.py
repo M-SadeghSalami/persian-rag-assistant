@@ -13,6 +13,7 @@ and grade the raw results in eval/results/ again.
 - Citations are excerpt numbers in square brackets, such as [1] or [1][2], in any digits.
 - A refusal is an answer that says the documents do not contain the answer, in English or Persian.
 - Language: the share of Arabic-script letters among all letters decides between Persian and English.
+- Format: the prompt asks for plain text, so Markdown bold and 【1】-style citations are counted.
 """
 
 from __future__ import annotations
@@ -223,6 +224,7 @@ class Grade:
     language: str | None
     language_ok: bool | None  # None when the model did not write the answer
     contradicted: bool
+    markdown: bool  # the model's answer has Markdown bold or a 【1】-style citation
 
 
 def grade(record: dict) -> Grade:
@@ -262,4 +264,5 @@ def grade(record: dict) -> Grade:
         language=lang,
         language_ok=(lang == record["set"]) if model_answered else None,
         contradicted=contradicted,
+        markdown=model_answered and ("**" in answer or "【" in answer),
     )

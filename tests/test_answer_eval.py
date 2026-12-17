@@ -118,6 +118,10 @@ def record(**fields) -> dict:
 def test_grade_an_answerable_question():
     g = grade(record())
     assert g.correct and g.cited_expected and g.language_ok and not g.refused and g.invalid_citations == 0
+    assert not g.markdown
+
+    bold = grade(record(answer="Yes, shipping is **free** on orders over $150【2】."))
+    assert bold.correct and bold.cited_expected and bold.markdown
 
     wrong_verdict = grade(record(answer="No, shipping is only free on orders over $150 [2]."))
     assert wrong_verdict.contradicted and not wrong_verdict.correct

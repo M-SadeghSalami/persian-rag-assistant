@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -32,6 +33,7 @@ NO_DOCUMENTS = "No documents have been uploaded yet. Add a document first."
 NOTHING_FOUND = "I couldn't find anything about this question in the documents."
 SEARCH_ONLY = "No language model is configured, so here are the most relevant passages from the documents:"
 RRF_K = 60
+_BOLD = re.compile(r"\*\*([^*\n]+)\*\*")
 
 
 class EmptyDocumentError(ValueError):
@@ -73,6 +75,16 @@ def build_prompt(question: str, sources: list[Source]) -> str:
         for s in sources
     )
     return f"<documents>\n{excerpts}\n</documents>\n\nQuestion: {question}"
+
+
+def plain_text(answer: str) -> str:
+    """The model's answer as the web page and the bot show it: plain text with [1] citations.
+
+    The prompt asks for no Markdown, but models sometimes add bold, which a chat window shows as
+    asterisks, and some write a citation as 【1】.
+    """
+    answer = _BOLD.sub(r"\1", answer)
+    return answer.replace("【", "[").replace("】", "]").strip()
 
 
 class RAGService:
@@ -124,4 +136,5 @@ class RAGService:
         if self.llm is None:
             return Answer(SEARCH_ONLY, sources, mode="search")
         completion = await self.llm.complete(SYSTEM_PROMPT, build_prompt(question, sources))
-        return Answer(completion.text or NOTHING_FOUND, sources, mode="llm", model=completion.model)
+        text = plain_text(completion.text or "")
+        return Answer(text or NOTHING_FOUND, sources, mode="llm", model=completion.model)

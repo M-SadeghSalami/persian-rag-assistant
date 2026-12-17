@@ -1,6 +1,6 @@
 import asyncio
 
-from app.rag import RAGService, fuse
+from app.rag import RAGService, fuse, plain_text
 from app.store import Hit, Store
 
 from .conftest import FakeEmbedder, FakeLLM, sample_bytes
@@ -105,3 +105,12 @@ def test_ask_sends_numbered_excerpts_to_the_model(tmp_path):
     assert "in English gets an answer in English" in system and "in Persian gets an answer in Persian" in system
     assert '<document index="1" title="Leave and remote work policy">' in prompt
     assert prompt.endswith("Question: How many days of annual leave do we get?")
+
+
+def test_answers_come_back_as_plain_text(tmp_path):
+    # gpt-oss:20b added Markdown bold to 10 of 100 answers in an evaluation run, and once wrote 【1】.
+    llm = FakeLLM("Up to **9 days** carry over to the next year【1】.\n- Weddings: **three days** [2]")
+    answer = asyncio.run(make_service(tmp_path, llm=llm).ask("How many days of unused leave carry over?"))
+    assert answer.answer == "Up to 9 days carry over to the next year[1].\n- Weddings: three days [2]"
+    assert plain_text("Price: 5 * 3 = 15, see note*") == "Price: 5 * 3 = 15, see note*"
+    assert plain_text("  ") == ""
