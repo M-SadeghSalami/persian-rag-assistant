@@ -1,0 +1,193 @@
+# دستیار پرسش‌وپاسخ روی اسناد فارسی (RAG)
+
+[![CI](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+اسناد سازمان را (PDF، Word، متن) بارگذاری کنید و درباره‌شان سؤال بپرسید. جواب فقط از روی همین اسناد ساخته می‌شود و کنار هر جمله، شماره‌ی بخشی از سند که جواب از آن آمده نوشته می‌شود. همین دستیار از سه راه در دسترس است: صفحه‌ی وب، ربات تلگرام یا بله، و API برای اتصال به n8n و CRM.
+
+![صفحه‌ی وب دستیار](docs/screenshot.png)
+
+*در این تصویر هیچ مدل زبانی تنظیم نشده و برنامه در «حالت جست‌وجو» مرتبط‌ترین بخش‌های اسناد را با منبع نشان می‌دهد. با تنظیم یک مدل، بالای همین منابع جواب نوشته‌شده با ارجاع می‌آید.*
+
+## ویژگی‌ها
+
+- **فارسیِ درست:** نرمال‌سازی «ي/ی» و «ك/ک»، ارقام فارسی و عربی، اعراب، نیم‌فاصله و حروف به‌هم‌ریخته‌ی PDF. سؤالی که با کیبورد عربی تایپ شده هم جواب می‌گیرد.
+- **جست‌وجوی BM25 با SQLite FTS5:** بدون نیاز به سرویس جداگانه. اگر embedding تنظیم شود، **جست‌وجوی ترکیبی** با Reciprocal Rank Fusion انجام می‌شود.
+- **پاسخ با ارجاع:** مدل فقط از بخش‌های پیداشده جواب می‌دهد، منبع هر جمله را با `[1]` می‌نویسد و اگر جواب در اسناد نباشد، همین را می‌گوید.
+- **مقاوم در برابر prompt injection:** متن اسناد به مدل به‌عنوان «داده» داده می‌شود، نه دستور.
+- **انتخاب آزاد مدل:**
+  - Claude از طریق SDK رسمی Anthropic، با fallback خودکار در صورت امتناع مدل
+  - هر سرور سازگار با OpenAI، مثل **Ollama برای اجرای کاملاً محلی**
+  - بدون هیچ مدلی، در حالت جست‌وجو
+- **ربات تلگرام یا بله:** با webhook یا long polling. حالت polling آدرس عمومی و HTTPS لازم ندارد.
+- **اتصال به n8n و CRM:** هم ورودی (API با کلید) و هم خروجی (webhook برای هر سؤالِ پاسخ‌داده‌شده).
+- **آماده‌ی استقرار:** Docker و Docker Compose، اجرای بدون دسترسی root، healthcheck، و CI در GitHub Actions که تست‌ها را اجرا می‌کند و کانتینر را می‌سازد و امتحان می‌کند.
+
+## معماری
+
+```mermaid
+flowchart LR
+    U[Web UI] --> API
+    T[Telegram / Bale] -->|webhook or polling| API
+    N[n8n / CRM] -->|X-API-Key| API
+    API[FastAPI] --> R[RAG service]
+    R --> S[(SQLite + FTS5<br/>chunks + vectors)]
+    R --> E[Embeddings<br/>optional]
+    R --> L[Claude or<br/>OpenAI-compatible LLM]
+    API -->|question.answered| W[Outbound webhook]
+```
+
+1. **بارگذاری:** متن از فایل بیرون کشیده و تمیز می‌شود، روی مرز جمله‌ها به بخش‌های همپوشان تقسیم می‌شود و در SQLite ایندکس می‌شود.
+2. **جست‌وجو:** سؤال نرمال می‌شود و کلمه‌های پرتکرار (مثل «در»، «است») حذف می‌شوند. بعد BM25، و اگر فعال باشد جست‌وجوی برداری، مرتبط‌ترین بخش‌ها را پیدا می‌کنند.
+3. **پاسخ:** بخش‌های شماره‌دار به مدل داده می‌شوند و جواب همراه با منابعش برمی‌گردد.
+
+## راه‌اندازی سریع
+
+### با Docker
+
+```bash
+cp .env.example .env        # کلید مدل یا آدرس Ollama را در .env بنویسید (اختیاری)
+docker compose up -d --build
+```
+
+صفحه‌ی وب روی `http://localhost:8000` و مستندات API روی `http://localhost:8000/docs` باز می‌شود. دو سند نمونه در پوشه‌ی `samples/` هست که می‌توانید برای امتحان بارگذاری کنید.
+
+### بدون Docker
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # در ویندوز: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+uvicorn app.main:get_app --factory --reload
+```
+
+## انتخاب مدل زبانی
+
+| حالت | تنظیم در `.env` |
+|---|---|
+| Claude | `ANTHROPIC_API_KEY=...` (مدل پیش‌فرض: `claude-opus-5-5`) |
+| Claude از طریق gateway | به‌علاوه‌ی `ANTHROPIC_BASE_URL=...`، و در صورت نیاز `ANTHROPIC_FALLBACKS=false` |
+| Ollama، کاملاً محلی | `LLM_PROVIDER=openai`، `OPENAI_BASE_URL=http://host.docker.internal:11434/v1`، `OPENAI_API_KEY=ollama`، `LLM_MODEL=qwen2.5:7b` |
+| هر سرور سازگار با OpenAI | `LLM_PROVIDER=openai`، `OPENAI_BASE_URL`، `OPENAI_API_KEY`، `LLM_MODEL` |
+| بدون مدل | هیچ‌کدام. جواب‌ها در حالت جست‌وجو برمی‌گردند |
+
+برای جست‌وجوی ترکیبی، یک مدل embedding سازگار با OpenAI تنظیم کنید. مثلاً مدل چندزبانه‌ی `bge-m3` روی Ollama که فارسی را هم پوشش می‌دهد:
+
+```env
+EMBEDDING_MODEL=bge-m3
+EMBEDDING_BASE_URL=http://host.docker.internal:11434/v1
+EMBEDDING_API_KEY=ollama
+```
+
+همه‌ی تنظیم‌ها با توضیح در [`.env.example`](.env.example) آمده‌اند.
+
+## API
+
+```bash
+# بارگذاری سند
+curl -F "file=@samples/customer-support-faq.md" http://localhost:8000/api/documents
+
+# پرسیدن سؤال
+curl -X POST http://localhost:8000/api/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "تا چند روز می‌توانم کالا را مرجوع کنم؟"}'
+```
+
+ساختار جواب (متن جواب در این نمونه برای توضیح نوشته شده است):
+
+```json
+{
+  "answer": "تا ۷ روز پس از دریافت کالا، به شرط استفاده‌نشدن و سالم بودن بسته‌بندی [1].",
+  "sources": [{"index": 1, "doc_id": 1, "title": "راهنمای پشتیبانی مشتریان: پرسش‌های پرتکرار", "text": "...", "score": 1.15}],
+  "mode": "llm",
+  "model": "claude-opus-5-5"
+}
+```
+
+| مسیر | کار |
+|---|---|
+| `GET /api/health` | وضعیت سرور و مدل |
+| `GET /api/documents` | فهرست اسناد |
+| `POST /api/documents` | بارگذاری سند (`file` و `title` اختیاری) |
+| `DELETE /api/documents/{id}` | حذف سند |
+| `POST /api/ask` | پرسش: `{"question": "..."}` |
+| `POST /telegram/webhook/{secret}` | دریافت پیام‌های ربات |
+
+اگر `API_KEY` تنظیم شود، همه‌ی مسیرهای `/api` به‌جز `health` هدر `X-API-Key` لازم دارند.
+
+## ربات تلگرام یا بله
+
+ساده‌ترین راه long polling است که آدرس عمومی لازم ندارد:
+
+```bash
+# در .env:  TELEGRAM_BOT_TOKEN=...   (برای بله: TELEGRAM_API_BASE=https://tapi.bale.ai)
+python -m app.telegram_polling
+# یا با Docker:
+docker compose --profile bot up -d
+```
+
+برای webhook، مقدار `TELEGRAM_WEBHOOK_SECRET` را تنظیم کنید و آدرس `https://your-domain/telegram/webhook/<SECRET>` را با متد `setWebhook` به Bot API بدهید.
+
+## اتصال به n8n و CRM
+
+**ورودی:** در n8n یک نود HTTP Request با متد `POST` به آدرس `/api/ask` بسازید. هدر `X-API-Key` را بگذارید و بدنه را `{"question": "{{ $json.message }}"}` قرار دهید. فیلدهای `answer` و `sources` جواب را می‌شود به هر نود بعدی داد، مثلاً پیام واتساپ یا ثبت در CRM.
+
+**خروجی:** اگر `OUTBOUND_WEBHOOK_URL` تنظیم شود، بعد از هر جواب چنین رویدادی به آن آدرس فرستاده می‌شود. اگر `OUTBOUND_WEBHOOK_SECRET` هم تنظیم شده باشد، در هدر `X-Webhook-Secret` می‌آید.
+
+```json
+{
+  "event": "question.answered",
+  "at": "2026-12-17T10:00:00+00:00",
+  "channel": "telegram",
+  "user": "username",
+  "question": "...",
+  "answer": "...",
+  "mode": "llm",
+  "model": "claude-opus-5-5",
+  "sources": [{"index": 1, "doc_id": 3, "title": "..."}]
+}
+```
+
+خرابی این webhook هیچ‌وقت جواب کاربر را خراب نمی‌کند و فقط در لاگ ثبت می‌شود.
+
+## تست
+
+```bash
+pytest
+ruff check .
+```
+
+تست‌ها به هیچ کلید یا سرویس بیرونی نیاز ندارند. مدل، embedding و API تلگرام با نسخه‌های جعلی جایگزین می‌شوند. کد اتصال به Claude و سرورهای سازگار با OpenAI هم با سرور HTTP شبیه‌سازی‌شده تست می‌شود، از ساختن درخواست تا خواندن جواب و مدیریت خطا. در CI، کانتینر Docker هم ساخته و با یک سؤال واقعی امتحان می‌شود.
+
+## ساختار پروژه
+
+```text
+app/
+  main.py              FastAPI: API، صفحه‌ی وب، webhook ربات
+  rag.py               بارگذاری، جست‌وجو، ساخت پرامپت و پاسخ
+  store.py             SQLite + FTS5 و بردارها
+  text.py              نرمال‌سازی فارسی، توکن‌سازی، بخش‌بندی متن
+  extract.py           استخراج متن از PDF، DOCX، TXT و MD
+  llm.py               Claude و مدل‌های سازگار با OpenAI، embedding
+  integrations.py      ربات تلگرام/بله و webhook خروجی
+  telegram_polling.py  اجرای ربات با long polling
+  static/              صفحه‌ی وب (HTML، CSS و JavaScript بدون فریم‌ورک)
+samples/               دو سند نمونه‌ی ساختگی
+tests/                 تست‌ها
+```
+
+## محدودیت‌ها و قدم‌های بعدی
+
+- PDFهای اسکن‌شده متن ندارند و OCR لازم دارند. بعضی PDFهای فارسی هم ترتیب حروف را هنگام استخراج به‌هم می‌ریزند.
+- جست‌وجوی برداری brute-force است و برای چند هزار بخش کافی است. برای حجم بیشتر، pgvector یا Qdrant مناسب‌ترند.
+- هر سؤال مستقل است و گفتگو حافظه ندارد.
+- یک کلید API برای کل سرور است و جداسازی کاربران یا سازمان‌ها ندارد.
+
+## درباره‌ی ساخت
+
+این پروژه با کمک ابزارهای هوش مصنوعی (Claude Code) نوشته شده است. همه‌ی بخش‌ها با تست خودکار بررسی شده‌اند و جریان کامل برنامه، از بارگذاری تا جواب، روی سرور واقعی اجرا و امتحان شده است.
+
+## مجوز
+
+[MIT](LICENSE)
