@@ -25,6 +25,12 @@ def test_query_terms_keep_tokens_when_all_are_stopwords():
     assert query_terms("این است") == ["این", "است"]
 
 
+def test_english_query_terms_are_lowercased_without_stopwords():
+    assert query_terms("How many days of annual leave do I get? Annual!") == ["days", "annual", "leave"]
+    # Contractions split at the apostrophe; the pieces are stopwords too.
+    assert query_terms("What's the doctor's note rule?") == ["doctor", "note", "rule"]
+
+
 def test_chunks_respect_size_and_overlap():
     sentences = [f"جمله‌ی شماره‌ی {i} درباره‌ی موضوعی مهم در سازمان است." for i in range(60)]
     text = " ".join(sentences)

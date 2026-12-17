@@ -17,7 +17,7 @@ SAMPLES = Path(__file__).resolve().parent.parent / "samples"
 class FakeLLM:
     model = "fake-model"
 
-    def __init__(self, reply: str = "سقف مرخصی استحقاقی ۲۶ روز در سال است [1]."):
+    def __init__(self, reply: str = "Full-time employees get 26 days of paid annual leave a year [1]."):
         self.reply = reply
         self.calls: list[tuple[str, str]] = []
 
@@ -81,4 +81,5 @@ def make_client(settings, recorder):
 
 
 def sample_bytes(name: str) -> bytes:
+    """A sample document: English by default, the Persian version with a "fa/" prefix."""
     return (SAMPLES / name).read_bytes()

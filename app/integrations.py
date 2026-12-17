@@ -15,9 +15,11 @@ log = logging.getLogger(__name__)
 
 TELEGRAM_LIMIT = 4096
 WELCOME = (
-    "سلام! من دستیار اسناد هستم.\nسؤالتان را بنویسید تا از روی اسناد بارگذاری‌شده جواب بدهم و منبع هر جواب را بگویم."
+    "Hi! I'm a document assistant.\n"
+    "Send me a question and I'll answer it from the uploaded documents, with the source of each answer. "
+    "You can ask in English or in Persian."
 )
-TEXT_ONLY = "فعلاً فقط پیام متنی را جواب می‌دهم."
+TEXT_ONLY = "For now, I can only answer text messages."
 
 
 class TelegramBot:
@@ -48,7 +50,7 @@ def format_for_chat(answer: Answer) -> str:
         for source in answer.sources[:3]:
             lines.append(f"\n[{source.index}] {source.title}:\n{source.text[:600]}")
     elif answer.sources:
-        lines.append("\nمنابع:")
+        lines.append("\nSources:")
         lines.extend(f"[{s.index}] {s.title}" for s in answer.sources)
     return "\n".join(lines)
 

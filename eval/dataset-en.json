@@ -1,0 +1,33 @@
+[
+  {"type": "direct", "question": "How long is the warranty on electronics?", "document": "customer-support-faq.md", "answer_contains": "18-month store warranty"},
+  {"type": "direct", "question": "How many days do I have to return an item?", "document": "customer-support-faq.md", "answer_contains": "within 7 days of delivery"},
+  {"type": "direct", "question": "How long does delivery to other cities take?", "document": "customer-support-faq.md", "answer_contains": "3 to 5 business days"},
+  {"type": "direct", "question": "What are the phone support hours?", "document": "customer-support-faq.md", "answer_contains": "9:00 to 18:00"},
+  {"type": "direct", "question": "How many days of paid annual leave does a full-time employee get?", "document": "leave-and-remote-work-policy.md", "answer_contains": "26 days of paid annual leave"},
+  {"type": "direct", "question": "How many days of unused leave carry over to the next year?", "document": "leave-and-remote-work-policy.md", "answer_contains": "up to 9 days of unused leave"},
+  {"type": "direct", "question": "How is each hour of overtime paid?", "document": "leave-and-remote-work-policy.md", "answer_contains": "1.4 times the hourly wage"},
+
+  {"type": "paraphrase", "question": "If my phone breaks, how long am I covered?", "document": "customer-support-faq.md", "answer_contains": "18-month store warranty"},
+  {"type": "paraphrase", "question": "When do I get my money back for something I sent back?", "document": "customer-support-faq.md", "answer_contains": "48 business hours"},
+  {"type": "paraphrase", "question": "Do big orders ship for free?", "document": "customer-support-faq.md", "answer_contains": "free on orders over $150"},
+  {"type": "paraphrase", "question": "If I have a baby, how many days of leave do I get?", "document": "leave-and-remote-work-policy.md", "answer_contains": "ten days for the father"},
+  {"type": "paraphrase", "question": "How many days a week can I work from home?", "document": "leave-and-remote-work-policy.md", "answer_contains": "up to two days a week"},
+  {"type": "paraphrase", "question": "If I'm unwell, how many days can I stay away from work without a medical certificate?", "document": "leave-and-remote-work-policy.md", "answer_contains": "without a doctor's note"},
+  {"type": "paraphrase", "question": "If I stay late at the office, how is the extra time paid?", "document": "leave-and-remote-work-policy.md", "answer_contains": "1.4 times the hourly wage"},
+
+  {"type": "keywords", "question": "remote work internet costs", "document": "leave-and-remote-work-policy.md", "answer_contains": "up to $40 a month"},
+  {"type": "keywords", "question": "warranty liquid damage", "document": "customer-support-faq.md", "answer_contains": "liquid damage"},
+  {"type": "keywords", "question": "parcel tracking code", "document": "customer-support-faq.md", "answer_contains": "tracking code by text message"},
+  {"type": "keywords", "question": "sick leave annual allowance", "document": "leave-and-remote-work-policy.md", "answer_contains": "does not reduce the annual leave allowance"},
+
+  {"type": "numbers", "question": "Is shipping free on a $200 order?", "document": "customer-support-faq.md", "answer_contains": "free on orders over $150"},
+  {"type": "numbers", "question": "Are Telegram messages answered within 2 hours?", "document": "customer-support-faq.md", "answer_contains": "within 2 hours at most"},
+  {"type": "numbers", "question": "Is wedding leave 3 days?", "document": "leave-and-remote-work-policy.md", "answer_contains": "wedding: three days of paid leave"},
+  {"type": "numbers", "question": "Are office hours 8:30 to 17:00?", "document": "leave-and-remote-work-policy.md", "answer_contains": "8:30 to 17:00"},
+
+  {"type": "out_of_domain", "question": "What is the capital of France?", "document": null, "answer_contains": null},
+  {"type": "out_of_domain", "question": "What is the dollar exchange rate today?", "document": null, "answer_contains": null},
+  {"type": "out_of_domain", "question": "How do I make lasagna?", "document": null, "answer_contains": null},
+  {"type": "out_of_domain", "question": "What is the best programming language for beginners?", "document": null, "answer_contains": null},
+  {"type": "out_of_domain", "question": "What are the opening hours of the central bank?", "document": null, "answer_contains": null}
+]

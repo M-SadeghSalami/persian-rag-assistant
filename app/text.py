@@ -1,9 +1,9 @@
-"""Persian text handling: normalization, tokenization and chunking.
+"""Text handling: normalization, tokenization and chunking, for English and Persian.
 
-Persian text written on different keyboards mixes Arabic and Persian code points
-(ي/ی, ك/ک), Persian, Arabic and Latin digits, diacritics and the zero-width
-non-joiner. The same normalization runs on documents and on questions, so that
-search matches regardless of how either was typed.
+English needs little more than lowercasing. Persian text written on different keyboards
+mixes Arabic and Persian code points (ي/ی, ك/ک), Persian, Arabic and Latin digits,
+diacritics and the zero-width non-joiner. The same normalization runs on documents and on
+questions, so that search matches regardless of how either was typed.
 """
 
 from __future__ import annotations
@@ -33,16 +33,25 @@ _PRESENTATION_FORMS = re.compile("[\ufb50-\ufdff\ufe70-\ufeff]")
 _WHITESPACE = re.compile(r"[ \t\u00a0\u200f\u200e]+")
 _TOKEN = re.compile(r"[^\W_]+")
 
-# High-frequency function words removed from questions before search.
-STOPWORDS = frozenset(
-    """
+# High-frequency function words removed from questions before search, in Persian and English.
+# English contractions are split by the tokenizer, so their pieces (s, t, ll, ...) are listed too.
+_PERSIAN_STOPWORDS = """
     و در به از که این آن را با برای تا یا هم نیز اما ولی اگر چه چی
     است هست هستند بود بودند شد شده شود می نمی ها های ای یک دیگر خود
     ما من تو شما او آنها ایشان همه هر کدام کجا کی چرا چطور چگونه آیا
     باید نباید میشه میشود کرد کند کنم کنیم کنید شود بر روی پس دارد دارند
-    the a an of to in on for and or is are was were what how why when which
-    """.split()
-)
+"""
+_ENGLISH_STOPWORDS = """
+    a about above after again against all am an and any are as at be because been before being
+    below between both but by can could did do does doing down during each few for from further
+    get gets got had has have having he her here hers herself him himself his how i if in into is
+    it its itself just many may me might more most much must my myself no nor not now of off on
+    once only or other our ours ourselves out over own same shall she should so some such than
+    that the their theirs them themselves then there these they this those through to too under
+    until up very was we were what when where which while who whom why will with would you your
+    yours yourself yourselves s t d ll m re ve
+"""
+STOPWORDS = frozenset((_PERSIAN_STOPWORDS + _ENGLISH_STOPWORDS).split())
 
 
 def fix_presentation_forms(text: str) -> str:

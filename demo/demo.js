@@ -11,7 +11,7 @@
     .then((response) => response.json())
     .then((data) => ({ data, index: window.DemoSearch.createIndex(data) }));
 
-  const READ_ONLY = "در این نسخه‌ی نمایشی اسناد ثابت‌اند. برای بارگذاری اسناد خودتان، برنامه را با Docker اجرا کنید.";
+  const READ_ONLY = "The documents in this demo are fixed. To upload your own, run the app with Docker.";
 
   function json(body, status = 200) {
     return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -49,14 +49,14 @@
   // Example questions under the question box, one click each.
   document.addEventListener("DOMContentLoaded", () => {
     const examples = [
-      "مدت گارانتی کالاهای الکترونیکی چقدر است؟",
-      "هزینه‌ی اینترنت دورکاری تا چه سقفی پرداخت می‌شود؟",
-      "تا چند روز می‌توانم کالا را مرجوع کنم؟",
-      "هزينه اينترنت دوركاري",
+      "How long is the warranty on electronics?",
+      "How much of my home internet does the company pay for?",
+      "How many days do I have to return an item?",
+      "remote work internet costs",
     ];
     const box = document.createElement("div");
     box.className = "demo-examples";
-    box.innerHTML = '<span class="hint">نمونه:</span>';
+    box.innerHTML = '<span class="hint">Try:</span>';
     for (const question of examples) {
       const button = document.createElement("button");
       button.type = "button";

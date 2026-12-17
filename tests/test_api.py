@@ -25,11 +25,11 @@ def test_upload_list_ask_and_delete(make_client, fake_llm):
     created = upload(client)
     assert created.status_code == 201
     doc = created.json()
-    assert doc["title"] == "آیین‌نامه‌ی مرخصی و دورکاری" and doc["chunks"] > 1
+    assert doc["title"] == "Leave and remote work policy" and doc["chunks"] > 1
 
     assert [d["id"] for d in client.get("/api/documents").json()] == [doc["id"]]
 
-    answer = client.post("/api/ask", json={"question": "سقف مرخصی استحقاقی چند روز است؟"}).json()
+    answer = client.post("/api/ask", json={"question": "How many days of annual leave do I get?"}).json()
     assert answer["answer"] == fake_llm.reply
     assert answer["sources"][0]["index"] == 1
     assert answer["sources"][0]["doc_id"] == doc["id"]
@@ -41,14 +41,14 @@ def test_upload_list_ask_and_delete(make_client, fake_llm):
 
 def test_upload_docx(make_client):
     document = DocxDocument()
-    document.add_paragraph("کارمندان می‌توانند هفته‌ای دو روز دورکاری کنند.")
+    document.add_paragraph("Employees may work remotely up to two days a week.")
     buffer = io.BytesIO()
     document.save(buffer)
 
     client = make_client()
     assert upload(client, "policy.docx", buffer.getvalue()).status_code == 201
-    answer = client.post("/api/ask", json={"question": "دورکاری"}).json()
-    assert "دو روز دورکاری" in answer["sources"][0]["text"]
+    answer = client.post("/api/ask", json={"question": "remote work"}).json()
+    assert "two days a week" in answer["sources"][0]["text"]
 
 
 def test_upload_rejects_bad_files(make_client):
@@ -76,13 +76,13 @@ def test_question_validation(make_client):
 def test_model_errors_become_502(make_client):
     class BrokenLLM(FakeLLM):
         async def complete(self, system, user):
-            raise LLMError("سرویس مدل زبانی خطا داد؛ دوباره امتحان کنید.")
+            raise LLMError("The language model service returned an error. Try again.")
 
     client = make_client(llm=BrokenLLM())
     upload(client)
-    response = client.post("/api/ask", json={"question": "مرخصی"})
+    response = client.post("/api/ask", json={"question": "annual leave"})
     assert response.status_code == 502
-    assert "مدل زبانی" in response.json()["detail"]
+    assert "language model" in response.json()["detail"]
 
 
 def test_answers_are_posted_to_the_outbound_webhook(make_client, fake_llm, recorder):
@@ -90,17 +90,18 @@ def test_answers_are_posted_to_the_outbound_webhook(make_client, fake_llm, recor
         llm=fake_llm, outbound_webhook_url="https://n8n.example.com/webhook/qa", outbound_webhook_secret="hook"
     )
     upload(client)
-    client.post("/api/ask", json={"question": "سقف مرخصی چند روز است؟"})
+    client.post("/api/ask", json={"question": "How many days of annual leave do I get?"})
 
     [event] = recorder.bodies("n8n.example.com")
     assert event["event"] == "question.answered" and event["channel"] == "api"
-    assert event["question"] == "سقف مرخصی چند روز است؟" and event["answer"] == fake_llm.reply
+    assert event["question"] == "How many days of annual leave do I get?" and event["answer"] == fake_llm.reply
     assert recorder.requests[-1].headers["X-Webhook-Secret"] == "hook"
 
 
 def test_web_ui_is_served(make_client):
     page = make_client().get("/")
-    assert page.status_code == 200 and 'dir="rtl"' in page.text
+    assert page.status_code == 200
+    assert '<html lang="en" dir="ltr">' in page.text and "Document assistant" in page.text
 
 
 def test_damaged_office_files_are_rejected_cleanly(make_client):

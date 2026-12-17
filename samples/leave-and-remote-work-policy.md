@@ -1,33 +1,33 @@
-# آیین‌نامه‌ی مرخصی و دورکاری
+# Leave and remote work policy
 
-> این سند ساختگی است و فقط برای نمایش و آزمون دستیار اسناد نوشته شده است.
+> This document is fictional. It was written only to demonstrate and test the document assistant.
 
-## ۱. مرخصی استحقاقی
+## 1. Annual leave
 
-هر کارمند تمام‌وقت در هر سال کاری ۲۶ روز مرخصی استحقاقی با حقوق دارد. مرخصی استحقاقی به نسبت ماه‌های کارکرد محاسبه می‌شود؛ یعنی کارمندی که در میانه‌ی سال استخدام شده، به ازای هر ماه کامل کار، دو روز و نیم مرخصی دریافت می‌کند.
+Every full-time employee gets 26 days of paid annual leave per work year. Annual leave accrues month by month: an employee hired partway through the year earns two and a half days of leave for each full month worked.
 
-درخواست مرخصی استحقاقی باید دست‌کم سه روز کاری قبل از شروع آن در سامانه‌ی منابع انسانی ثبت شود و به تأیید مدیر مستقیم برسد. برای مرخصی بیش از پنج روز پشت سر هم، اطلاع دادن دو هفته زودتر لازم است.
+Annual leave requests must be entered in the HR system at least three business days before the leave starts, and approved by the employee's direct manager. Leave of more than five consecutive days needs two weeks' notice.
 
-تا ۹ روز از مرخصی استفاده‌نشده‌ی هر سال به سال بعد منتقل می‌شود. باقی‌مانده‌ی بیش از ۹ روز در پایان سال بازخرید می‌شود و مبلغ آن همراه حقوق اسفند پرداخت می‌شود.
+Up to 9 days of unused leave carry over to the next year. Any balance above 9 days is paid out at the end of the year, with the December salary.
 
-## ۲. مرخصی استعلاجی
+## 2. Sick leave
 
-کارمند در صورت بیماری تا سه روز در سال بدون ارائه‌ی گواهی پزشک می‌تواند مرخصی استعلاجی بگیرد. برای غیبت بیش از سه روز پیاپی، گواهی پزشک باید حداکثر تا یک هفته پس از بازگشت به کار به واحد منابع انسانی تحویل داده شود. مرخصی استعلاجی از سهمیه‌ی مرخصی استحقاقی کم نمی‌شود.
+Employees who are ill can take up to three days of sick leave a year without a doctor's note. For an absence of more than three days in a row, a doctor's note must be given to HR within one week of returning to work. Sick leave does not reduce the annual leave allowance.
 
-## ۳. مرخصی‌های ویژه
+## 3. Special leave
 
-- ازدواج کارمند: سه روز مرخصی با حقوق.
-- تولد فرزند: برای پدر ده روز و برای مادر طبق قانون کار.
-- فوت بستگان درجه‌ی یک: سه روز مرخصی با حقوق.
+- Employee's wedding: three days of paid leave.
+- Birth of a child: ten days for the father; for the mother, as set by labor law.
+- Death of an immediate family member: three days of paid leave.
 
-## ۴. دورکاری
+## 4. Remote work
 
-کارمندانی که دوره‌ی آزمایشی سه‌ماهه را گذرانده‌اند، می‌توانند هفته‌ای حداکثر دو روز دورکاری کنند. روزهای دورکاری باید تا پنجشنبه‌ی هفته‌ی قبل در تقویم تیم ثبت شوند.
+Employees who have completed the three-month probation period may work remotely up to two days a week. Remote days must be added to the team calendar by Friday of the previous week.
 
-در روزهای دورکاری، کارمند باید از ساعت ۹ تا ۱۶ در پیام‌رسان سازمانی در دسترس باشد و در جلسه‌های برنامه‌ریزی‌شده به‌صورت آنلاین شرکت کند. اتصال به سامانه‌های داخلی فقط از طریق VPN سازمانی مجاز است.
+On remote days, employees must be reachable on the company chat from 9:00 to 16:00 and join scheduled meetings online. Internal systems may only be accessed through the company VPN.
 
-شرکت هزینه‌ی اینترنت دورکاری را تا سقف ماهانه‌ی ۵۰۰ هزار تومان، با ارائه‌ی فاکتور، پرداخت می‌کند.
+The company pays for home internet used for remote work, up to $40 a month, against an invoice.
 
-## ۵. ساعت کاری و اضافه‌کار
+## 5. Working hours and overtime
 
-ساعت کاری رسمی از شنبه تا چهارشنبه، ۸:۳۰ تا ۱۷ است. پنجشنبه‌ها تعطیل است. اضافه‌کار فقط با درخواست کتبی مدیر واحد انجام می‌شود و هر ساعت اضافه‌کار با ضریب ۱.۴ حقوق ساعتی پرداخت می‌شود.
+Official working hours are Monday to Friday, 8:30 to 17:00. Overtime is only worked at the written request of the department manager, and each hour of overtime is paid at 1.4 times the hourly wage.

@@ -56,7 +56,7 @@ class Hit:
 
 def _fts_query(terms: Sequence[str]) -> str:
     # Terms contain only letters and digits (see text.tokenize), so quoting is safe.
-    # A prefix match on longer terms lets «کتاب» find «کتابخانه» and inflected forms.
+    # A prefix match on longer terms also finds longer forms: "return" matches "returns" and "returned".
     return " OR ".join(f'"{t}"*' if len(t) >= 3 else f'"{t}"' for t in terms)
 
 

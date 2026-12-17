@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>دستیار اسناد</title>
+  <title>Document assistant</title>
+  <!-- Vazirmatn renders Persian documents and answers where the system font has no Persian letters. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap">
@@ -12,8 +13,8 @@
 <body>
   <header class="top">
     <div>
-      <h1>دستیار اسناد</h1>
-      <p class="sub">سؤالتان را بپرسید؛ جواب از روی اسناد خودتان می‌آید، با ذکر منبع.</p>
+      <h1>Document assistant</h1>
+      <p class="sub">Ask a question and get an answer from your own documents, with sources. English and Persian are both supported.</p>
     </div>
     <span id="status" class="badge">…</span>
   </header>
@@ -21,37 +22,37 @@
   <main class="layout">
     <section class="panel ask">
       <form id="ask-form">
-        <label for="question" class="visually-hidden">سؤال</label>
-        <textarea id="question" rows="3" maxlength="2000" placeholder="مثلاً: سقف مرخصی استحقاقی در سال چند روز است؟" required></textarea>
+        <label for="question" class="visually-hidden">Question</label>
+        <textarea id="question" rows="3" maxlength="2000" dir="auto" placeholder="For example: How many days of annual leave do employees get?" required></textarea>
         <div class="row">
-          <span class="hint">Ctrl + Enter برای ارسال</span>
-          <button type="submit" id="ask-button">بپرس</button>
+          <span class="hint">Ctrl + Enter to send</span>
+          <button type="submit" id="ask-button">Ask</button>
         </div>
       </form>
 
       <div id="answer" class="answer" hidden>
-        <div id="answer-text" class="answer-text"></div>
+        <div id="answer-text" class="answer-text" dir="auto"></div>
         <div id="answer-meta" class="meta"></div>
-        <h2 id="sources-title" class="sources-title" hidden>منابع</h2>
+        <h2 id="sources-title" class="sources-title" hidden>Sources</h2>
         <ol id="sources" class="sources"></ol>
       </div>
     </section>
 
     <aside class="panel docs">
-      <h2>اسناد</h2>
+      <h2>Documents</h2>
       <form id="upload-form" class="drop" tabindex="0">
         <input type="file" id="file" accept=".txt,.md,.pdf,.docx" multiple hidden>
-        <p><strong>فایل را اینجا رها کنید</strong> یا <button type="button" class="link" id="pick">انتخاب کنید</button></p>
-        <p class="hint">PDF، DOCX، TXT و MD — حداکثر ۱۰ مگابایت</p>
+        <p><strong>Drop files here</strong> or <button type="button" class="link" id="pick">choose files</button></p>
+        <p class="hint">PDF, DOCX, TXT and MD, up to 10 MB</p>
       </form>
       <p id="upload-status" class="hint" role="status"></p>
       <ul id="doc-list" class="doc-list"></ul>
-      <p id="doc-empty" class="hint" hidden>هنوز سندی اضافه نشده است.</p>
+      <p id="doc-empty" class="hint" hidden>No documents yet.</p>
     </aside>
   </main>
 
   <footer class="foot">
-    <a href="/docs">مستندات API</a>
+    <a href="/docs">API documentation</a>
   </footer>
 
   <script src="app.js"></script>

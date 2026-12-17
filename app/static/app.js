@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const faDigits = (value) => String(value).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 function escapeHtml(text) {
   return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -14,14 +14,14 @@ async function api(path, options = {}, retry = true) {
   if (key) headers["X-API-Key"] = key;
   const response = await fetch(path, { ...options, headers });
   if (response.status === 401 && retry) {
-    const entered = prompt("کلید API این سرور را وارد کنید:");
+    const entered = prompt("Enter this server's API key:");
     if (entered) {
       localStorage.setItem("apiKey", entered.trim());
       return api(path, options, false);
     }
   }
   if (!response.ok) {
-    let detail = `خطای ${response.status}`;
+    let detail = `Error ${response.status}`;
     try {
       const body = await response.json();
       if (typeof body.detail === "string") detail = body.detail;
@@ -34,10 +34,10 @@ async function api(path, options = {}, retry = true) {
 async function loadStatus() {
   try {
     const health = await api("/api/health");
-    $("status").textContent = health.model ? health.model : "فقط جست‌وجو";
-    $("status").title = health.hybrid_search ? "جست‌وجوی ترکیبی: BM25 و embedding" : "جست‌وجوی کلیدواژه‌ای: BM25";
+    $("status").textContent = health.model ? health.model : "Search only";
+    $("status").title = health.hybrid_search ? "Hybrid search: BM25 and embeddings" : "Keyword search: BM25";
   } catch (_) {
-    $("status").textContent = "سرور در دسترس نیست";
+    $("status").textContent = "Server unavailable";
   }
 }
 
@@ -53,11 +53,11 @@ async function loadDocuments() {
     item.innerHTML = `
       <div>
         <bdi class="name">${escapeHtml(doc.title)}</bdi>
-        <span class="info">${faDigits(doc.chunks)} بخش · <bdi>${escapeHtml(doc.filename)}</bdi></span>
+        <span class="info">${plural(doc.chunks, "chunk")} · <bdi>${escapeHtml(doc.filename)}</bdi></span>
       </div>
-      <button type="button" aria-label="حذف ${escapeHtml(doc.title)}">حذف</button>`;
+      <button type="button" aria-label="Delete ${escapeHtml(doc.title)}">Delete</button>`;
     item.querySelector("button").addEventListener("click", async () => {
-      if (!confirm(`«${doc.title}» حذف شود؟`)) return;
+      if (!confirm(`Delete "${doc.title}"?`)) return;
       await api(`/api/documents/${doc.id}`, { method: "DELETE" });
       loadDocuments();
     });
@@ -68,14 +68,14 @@ async function loadDocuments() {
 async function upload(files) {
   const status = $("upload-status");
   for (const file of files) {
-    status.textContent = `در حال پردازش «${file.name}»…`;
+    status.textContent = `Processing "${file.name}"…`;
     const form = new FormData();
     form.append("file", file);
     try {
       const doc = await api("/api/documents", { method: "POST", body: form });
-      status.textContent = `«${doc.title}» اضافه شد (${faDigits(doc.chunks)} بخش).`;
+      status.textContent = `Added "${doc.title}" (${plural(doc.chunks, "chunk")}).`;
     } catch (error) {
-      status.textContent = `«${file.name}»: ${error.message}`;
+      status.textContent = `"${file.name}": ${error.message}`;
     }
   }
   loadDocuments();
@@ -104,10 +104,10 @@ function renderAnswer(result) {
   // Escape first, then turn [n] citations into links to the matching source.
   text.innerHTML = escapeHtml(result.answer).replace(/\[(\d{1,2})\]/g, (match, n) =>
     result.sources.some((s) => s.index === Number(n))
-      ? `<a href="#source-${n}" class="cite" data-n="${n}">${faDigits(n)}</a>`
+      ? `<a href="#source-${n}" class="cite" data-n="${n}">${n}</a>`
       : match);
 
-  const modes = { llm: result.model ? `پاسخ از ${result.model}` : "", search: "حالت جست‌وجو، بدون مدل زبانی", empty: "" };
+  const modes = { llm: result.model ? `Answered by ${result.model}` : "", search: "Search mode, no language model", empty: "" };
   $("answer-meta").textContent = modes[result.mode] || "";
 
   const sources = $("sources");
@@ -118,8 +118,8 @@ function renderAnswer(result) {
     item.id = `source-${source.index}`;
     const excerpt = source.text.length > 500 ? `${source.text.slice(0, 500)}…` : source.text;
     item.innerHTML = `
-      <div class="head"><span class="num">${faDigits(source.index)}</span><bdi>${escapeHtml(source.title)}</bdi></div>
-      <p class="excerpt">${escapeHtml(excerpt)}</p>`;
+      <div class="head"><span class="num">${source.index}</span><bdi>${escapeHtml(source.title)}</bdi></div>
+      <p class="excerpt" dir="auto">${escapeHtml(excerpt)}</p>`;
     sources.appendChild(item);
   }
   $("answer").hidden = false;
@@ -128,7 +128,7 @@ function renderAnswer(result) {
 async function ask(question) {
   const button = $("ask-button");
   button.disabled = true;
-  button.textContent = "در حال جست‌وجو…";
+  button.textContent = "Searching…";
   try {
     renderAnswer(await api("/api/ask", {
       method: "POST",
@@ -144,7 +144,7 @@ async function ask(question) {
     $("sources-title").hidden = true;
   } finally {
     button.disabled = false;
-    button.textContent = "بپرس";
+    button.textContent = "Ask";
   }
 }
 

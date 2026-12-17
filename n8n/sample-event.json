@@ -3,20 +3,20 @@
   "at": "2026-12-17T10:00:00+00:00",
   "channel": "telegram",
   "user": "sample_user",
-  "question": "مدت گارانتی کالاهای الکترونیکی چقدر است؟",
-  "answer": "مدل زبانی تنظیم نشده است؛ مرتبط‌ترین بخش‌های اسناد را پیدا کردم:",
+  "question": "How long is the warranty on electronics?",
+  "answer": "No language model is configured, so here are the most relevant passages from the documents:",
   "mode": "search",
   "model": null,
   "sources": [
     {
       "index": 1,
       "doc_id": 1,
-      "title": "راهنمای پشتیبانی مشتریان: پرسش‌های پرتکرار"
+      "title": "Customer support FAQ"
     },
     {
       "index": 2,
       "doc_id": 1,
-      "title": "راهنمای پشتیبانی مشتریان: پرسش‌های پرتکرار"
+      "title": "Customer support FAQ"
     }
   ]
 }

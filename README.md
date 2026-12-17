@@ -1,4 +1,4 @@
-# Persian document Q&A assistant (RAG)
+# Document Q&A assistant with first-class Persian support (RAG)
 
 [![CI](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/codeql.yml/badge.svg)](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/codeql.yml)
@@ -8,7 +8,7 @@
 
 Upload your organization's documents (PDF, Word, plain text) and ask questions about them. Answers come only from those documents, and each sentence is followed by the number of the passage it came from. The same assistant is available in three ways: a web page, a Telegram or Bale bot, and an API for n8n and CRM integrations.
 
-The assistant is built for Persian documents and Persian-speaking users, so the UI, the screenshots and the sample documents are in Persian on purpose.
+The interface and the sample documents are in English. Persian is supported as a first-class language: Persian text is normalized for search, the model is told to answer Persian questions in Persian, and a separate Persian question set measures retrieval quality.
 
 **[Try the demo in your browser](https://m-sadeghsalami.github.io/persian-rag-assistant/)**. It runs without a server or a language model, in search-only mode over two sample documents. [Details](#browser-demo)
 
@@ -18,9 +18,9 @@ The assistant is built for Persian documents and Persian-speaking users, so the 
 
 ## Features
 
-- **Persian text handling:** normalizes the Arabic and Persian forms of letters (ي/ی, ك/ک), Persian and Arabic digits, diacritics, the half-space (zero-width non-joiner) and letters scrambled by PDF extraction. A question typed on an Arabic keyboard still gets an answer.
+- **English and Persian:** English works out of the box. For Persian, search normalizes the Arabic and Persian forms of letters (ي/ی, ك/ک), Persian and Arabic digits, diacritics, the half-space (zero-width non-joiner) and letters scrambled by PDF extraction, so a question typed on an Arabic keyboard still gets an answer. Persian text in questions, answers and sources is shown right to left.
 - **BM25 search with SQLite FTS5:** no separate search service needed. If embeddings are configured, **hybrid search** combines both with Reciprocal Rank Fusion.
-- **Answers with citations:** the model answers only from the retrieved passages, cites the source of each sentence as `[1]`, and says so when the answer is not in the documents.
+- **Answers with citations:** the model is told to answer only from the retrieved passages, in the language of the question, to cite the source of each sentence as `[1]`, and to say so when the answer is not in the documents.
 - **Prompt-injection hardening:** document text goes to the model as data, not as instructions.
 - **Your choice of model:**
   - Claude through Anthropic's official SDK, with automatic fallback when the model refuses
@@ -45,7 +45,7 @@ flowchart LR
 ```
 
 1. **Upload:** the text is extracted from the file and cleaned, split into overlapping chunks at sentence boundaries, and indexed in SQLite.
-2. **Search:** the question is normalized, and very common words (such as «در», "in", and «است», "is") are removed. Then BM25, plus vector search if enabled, finds the most relevant chunks.
+2. **Search:** the question is normalized, and very common words (such as "the" and "is", or «در» and «است» in Persian) are removed. Then BM25, plus vector search if enabled, finds the most relevant chunks.
 3. **Answer:** the numbered chunks go to the model, and the answer comes back with its sources.
 
 ## Quick start
@@ -53,7 +53,7 @@ flowchart LR
 ### Ready-made image
 
 ```bash
-docker run -d -p 8000:8000 -v rag-data:/srv/data ghcr.io/m-sadeghsalami/persian-rag-assistant:1.0.0
+docker run -d -p 8000:8000 -v rag-data:/srv/data ghcr.io/m-sadeghsalami/persian-rag-assistant:1.1.0
 ```
 
 The image is built for linux/amd64 and linux/arm64. To configure a language model, also add `--env-file .env`. Each version is published from a tag on GitHub. Before the release is created, the published image is tested with a sample document and a question. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
@@ -65,7 +65,7 @@ cp .env.example .env        # put a model key or your Ollama URL in .env (option
 docker compose up -d --build
 ```
 
-The web page opens at `http://localhost:8000` and the API documentation at `http://localhost:8000/docs`. The `samples/` folder has two sample documents you can upload to try it.
+The web page opens at `http://localhost:8000` and the API documentation at `http://localhost:8000/docs`. To try it, upload the two English sample documents in `samples/`, or their Persian versions in `samples/fa/`.
 
 ### Without Docker
 
@@ -86,7 +86,7 @@ uvicorn app.main:get_app --factory --reload
 | Any OpenAI-compatible server | `LLM_PROVIDER=openai`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `LLM_MODEL` |
 | No model | None. Answers come back in search mode |
 
-For hybrid search, configure an OpenAI-compatible embedding model. For example, the multilingual `bge-m3` on Ollama also covers Persian:
+For hybrid search, configure an OpenAI-compatible embedding model. For example, the multilingual `bge-m3` on Ollama covers both English and Persian:
 
 ```env
 EMBEDDING_MODEL=bge-m3
@@ -99,27 +99,26 @@ Every setting is documented in [`.env.example`](.env.example).
 ## API
 
 ```bash
-# Upload a document
+# Upload the two sample documents
 curl -F "file=@samples/customer-support-faq.md" http://localhost:8000/api/documents
+curl -F "file=@samples/leave-and-remote-work-policy.md" http://localhost:8000/api/documents
 
-# Ask a question ("How many days do I have to return an item?")
+# Ask a question
 curl -X POST http://localhost:8000/api/ask \
   -H "Content-Type: application/json" \
-  -d '{"question": "تا چند روز می‌توانم کالا را مرجوع کنم؟"}'
+  -d '{"question": "How many days do I have to return an item?"}'
 ```
 
-The response looks like this (the answer text in this example is written for illustration):
+The response looks like this, shortened to the first source (the answer text is written for illustration):
 
 ```json
 {
-  "answer": "تا ۷ روز پس از دریافت کالا، به شرط استفاده‌نشدن و سالم بودن بسته‌بندی [1].",
-  "sources": [{"index": 1, "doc_id": 1, "title": "راهنمای پشتیبانی مشتریان: پرسش‌های پرتکرار", "text": "...", "score": 1.15}],
+  "answer": "You can return an item within 7 days of delivery, as long as it is unused and its packaging is intact [1].",
+  "sources": [{"index": 1, "doc_id": 1, "title": "Customer support FAQ", "text": "...", "score": 1.8451}],
   "mode": "llm",
   "model": "claude-opus-5-5"
 }
 ```
-
-*In English, the answer reads "Up to 7 days after receiving the item, provided it is unused and the packaging is intact [1]", and the source is the sample document "Customer support guide: frequently asked questions".*
 
 | Route | Purpose |
 |---|---|
@@ -190,43 +189,41 @@ A test also checks that the sample event has the same shape as the events the ap
 
 ## Retrieval evaluation
 
-The [`eval/`](eval/) folder has 27 hand-written questions about the two sample documents:
+The [`eval/`](eval/) folder has two sets of hand-written questions. Each set has 27 questions about two sample documents and is indexed on its own:
 
-- 22 questions whose answers are in the documents:
-  - 7 use the document's own words
-  - 7 use different words
-  - 4 are typed on an Arabic keyboard
-  - 4 use Latin or Arabic digits
-- 5 unrelated questions that should return no results.
+- **English set** ([`eval/dataset-en.json`](eval/dataset-en.json), over `samples/`): 22 questions whose answers are in the documents (7 use the document's own words, 7 use different words, 4 are short keyword queries and 4 contain numbers), and 5 unrelated questions that should return no results.
+- **Persian set** ([`eval/dataset-fa.json`](eval/dataset-fa.json), over `samples/fa/`): 22 questions whose answers are in the documents (7 use the document's own words, 7 use different words, 4 are typed on an Arabic keyboard and 4 use Latin or Arabic digits), and 5 unrelated questions.
 
 Each question names the right document and a phrase that the retrieved chunk must contain.
 
 ```bash
-python -m eval.run
+python -m eval.run            # both sets
+python -m eval.run --set fa   # one set: en or fa
 ```
 
-Results for keyword search (BM25) with the default settings: 900-character chunks with a 150-character overlap, which split the two documents into 5 chunks, and 5 results per question.
+Results for keyword search (BM25) with the default settings: 900-character chunks with a 150-character overlap, and 5 results per question. The two documents of each set split into 5 chunks.
 
-| Metric | Value |
-|---|---|
-| hit@1 (the right chunk is the first result) | 0.82 |
-| hit@3 | 0.91 |
-| MRR | 0.86 |
-| Unrelated questions that returned no results | 3 of 5 |
+| Metric | English set | Persian set |
+|---|---|---|
+| hit@1 (the right chunk is the first result) | 0.86 | 0.82 |
+| hit@3 | 1.00 | 0.91 |
+| MRR | 0.93 | 0.86 |
+| Unrelated questions that returned no results | 3 of 5 | 3 of 5 |
 
-- Every question typed on an Arabic keyboard or written with Latin or Arabic digits is found at rank 1, thanks to text normalization.
-- Two questions that use completely different words, such as «ضمانت گوشی» ("phone guarantee") instead of «گارانتی» ("warranty"), are not found, because keyword search needs a shared word. Hybrid search with embeddings is built for this case, but it has not yet been measured with a real embedding model.
-- Two unrelated questions share words with the documents and return results, such as «ساعت کاری بانک ملی» ("Bank Melli's opening hours"). In this case, it is the language model's job to tell that the answer is not in the documents.
+- With only 5 chunks in each set, hit@3 is an easy bar; hit@1 and MRR say more.
+- English: the 3 questions not ranked first all use different words from the document; each is found at rank 2. Two unrelated questions return results because they share a word with the documents: "How do I make lasagna?" (make) and "What are the opening hours of the central bank?" (hours).
+- Persian: every question typed on an Arabic keyboard or written with Latin or Arabic digits is found at rank 1, thanks to text normalization. Two questions that use completely different words, such as «ضمانت گوشی» ("phone guarantee") instead of «گارانتی» ("warranty"), are not found, because keyword search needs a shared word. Two unrelated questions share words with the documents and return results, such as «ساعت کاری بانک ملی» ("Bank Melli's opening hours").
+- Hybrid search with embeddings is built for questions that share no words with the documents, but it has not yet been measured with a real embedding model. When an unrelated question returns results, it is the language model's job to tell that the answer is not in the documents.
 
-The evaluation also runs as a test, which fails if retrieval quality falls clearly below these numbers (the thresholds are hit@1 0.77, hit@3 0.86 and MRR 0.80). CI also writes the full report of every run to the job summary.
+The evaluation also runs as a test, which fails if retrieval quality falls clearly below these numbers (the thresholds are about 0.05 under each score). CI also writes the full report of every run to the job summary.
 
 ## Browser demo
 
 The [demo](https://m-sadeghsalami.github.io/persian-rag-assistant/) is the app's own web page, running on GitHub Pages without a server:
 
-- The same server code chunks and indexes the two sample documents. The chunks, and the tokens SQLite FTS5 stored for them, go into a JSON file next to the page.
+- The same server code chunks and indexes the two English sample documents. The chunks, and the tokens SQLite FTS5 stored for them, go into a JSON file next to the page.
 - Search runs in the browser. [`demo/search.js`](demo/search.js) ports the question normalization and FTS5's `bm25()` ranking to JavaScript.
-- A test runs this code with Node on every evaluation question and on some edge cases. The ranking and the scores must match SQLite's own.
+- A test runs this code with Node on every question of both evaluation sets, over each set's documents, and on some edge cases. The ranking and the scores must match SQLite's own.
 - The demo has no language model, and uploading and deleting documents are turned off.
 
 ## Tests
@@ -236,7 +233,7 @@ pytest
 ruff check .
 ```
 
-The tests need no keys and no external services. The model, the embeddings and the Telegram API are replaced with fakes. The code that talks to Claude and to OpenAI-compatible servers is also tested against a simulated HTTP server, from building the request to reading the response and handling errors. CI also does the following:
+The tests need no keys and no external services. The model, the embeddings and the Telegram API are replaced with fakes. The code that talks to Claude and to OpenAI-compatible servers is also tested against a simulated HTTP server, from building the request to reading the response and handling errors. Search is tested in English, in Persian, and with documents in both languages in one library. CI also does the following:
 
 - Builds the Docker container and tries it with a real question.
 - Runs the example workflow inside n8n.
@@ -249,14 +246,15 @@ app/
   main.py              FastAPI: API, web page, bot webhook
   rag.py               Upload, search, prompt building and answering
   store.py             SQLite + FTS5 and vectors
-  text.py              Persian normalization, tokenization, chunking
+  text.py              Normalization (including Persian), tokenization, chunking
   extract.py           Text extraction from PDF, DOCX, TXT and MD
   llm.py               Claude and OpenAI-compatible models, embeddings
   integrations.py      Telegram/Bale bot and outbound webhook
   telegram_polling.py  Runs the bot with long polling
   static/              Web page (HTML, CSS and JavaScript, no framework)
-samples/               Two fictional sample documents
-eval/                  Retrieval evaluation: questions and script
+samples/               Two fictional sample documents in English
+  fa/                  The same documents in Persian
+eval/                  Retrieval evaluation: English and Persian question sets, and the script
 n8n/                   Example n8n workflow and sample event
 demo/                  Browser demo: search in JavaScript and page build
 tests/                 Tests
@@ -264,7 +262,9 @@ tests/                 Tests
 
 ## Limitations and next steps
 
+- The web interface is in English only; there is no language switch. Version 1.0.0 had a Persian interface.
 - Scanned PDFs have no text layer and need OCR. Some Persian PDFs also scramble the order of letters during extraction.
+- Keyword search does not stem words, so "fathers" does not match "father". Hybrid search with embeddings covers this, but it has not been measured yet.
 - Vector search is brute force, which is enough for a few thousand chunks. For more, pgvector or Qdrant is a better fit.
 - Each question stands alone; there is no conversation memory.
 - One API key covers the whole server; users and organizations are not separated.

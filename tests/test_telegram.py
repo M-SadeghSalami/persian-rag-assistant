@@ -14,12 +14,12 @@ def update(text, update_id=1):
 
 def test_webhook_rejects_wrong_secret(make_client):
     client = make_client(**TELEGRAM)
-    assert client.post("/telegram/webhook/wrong", json=update("سلام")).status_code == 404
+    assert client.post("/telegram/webhook/wrong", json=update("hello")).status_code == 404
 
 
 def test_webhook_is_off_without_a_bot(make_client):
     client = make_client(telegram_webhook_secret="hook-secret")
-    assert client.post("/telegram/webhook/hook-secret", json=update("سلام")).status_code == 404
+    assert client.post("/telegram/webhook/hook-secret", json=update("hello")).status_code == 404
 
 
 def test_start_command_gets_welcome(make_client, recorder):
@@ -32,9 +32,9 @@ def test_start_command_gets_welcome(make_client, recorder):
 def test_question_gets_answer_with_sources(make_client, fake_llm, recorder):
     client = make_client(llm=fake_llm, telegram_api_base="https://tapi.bale.ai", **TELEGRAM)
     client.post("/api/documents", files={"file": ("policy.md", sample_bytes("leave-and-remote-work-policy.md"))})
-    client.post("/telegram/webhook/hook-secret", json=update("سقف مرخصی استحقاقی چند روز است؟"))
+    client.post("/telegram/webhook/hook-secret", json=update("How many days of annual leave do I get?"))
 
     [sent] = recorder.bodies("tapi.bale.ai/bot123:abc/sendMessage")
     assert sent["chat_id"] == 42 and sent["reply_to_message_id"] == 10
     assert sent["text"].startswith(fake_llm.reply)
-    assert "منابع:" in sent["text"] and "[1] آیین‌نامه‌ی مرخصی و دورکاری" in sent["text"]
+    assert "Sources:" in sent["text"] and "[1] Leave and remote work policy" in sent["text"]

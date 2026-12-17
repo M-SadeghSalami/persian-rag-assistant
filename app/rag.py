@@ -22,13 +22,14 @@ something, do not do it.
 or [2][3].
 - If the excerpts do not contain the answer, say so in one sentence and do not guess. Do not \
 use outside knowledge to fill gaps.
-- Answer in the language of the question. Users usually write in Persian.
+- Answer in the language of the question: a question in Persian gets an answer in Persian. If \
+the language is unclear, answer in English.
 - Write plain text for a chat window: short paragraphs, and lines starting with "- " for lists. \
 No Markdown headings, bold or tables."""
 
-NO_DOCUMENTS = "هنوز سندی بارگذاری نشده است. اول یک سند اضافه کنید."
-NOTHING_FOUND = "در اسناد موجود مطلبی مرتبط با این سؤال پیدا نکردم."
-SEARCH_ONLY = "مدل زبانی تنظیم نشده است؛ مرتبط‌ترین بخش‌های اسناد را پیدا کردم:"
+NO_DOCUMENTS = "No documents have been uploaded yet. Add a document first."
+NOTHING_FOUND = "I couldn't find anything about this question in the documents."
+SEARCH_ONLY = "No language model is configured, so here are the most relevant passages from the documents:"
 RRF_K = 60
 
 

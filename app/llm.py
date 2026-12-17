@@ -68,17 +68,17 @@ class AnthropicLLM:
             else:
                 response = await self._client.messages.create(**request)
         except anthropic.AuthenticationError as e:
-            raise LLMError("کلید API مدل زبانی معتبر نیست.") from e
+            raise LLMError("The language model's API key is not valid.") from e
         except anthropic.RateLimitError as e:
-            raise LLMError("سقف درخواست‌های مدل زبانی پر شده است؛ کمی بعد دوباره امتحان کنید.") from e
+            raise LLMError("The language model's rate limit was reached. Try again in a moment.") from e
         except anthropic.APIStatusError as e:
             log.error("Anthropic API error %s (request %s): %s", e.status_code, e.request_id, e.message)
-            raise LLMError("سرویس مدل زبانی خطا داد؛ دوباره امتحان کنید.") from e
+            raise LLMError("The language model service returned an error. Try again.") from e
         except anthropic.APIConnectionError as e:
-            raise LLMError("اتصال به سرویس مدل زبانی برقرار نشد.") from e
+            raise LLMError("Could not connect to the language model service.") from e
 
         if response.stop_reason == "refusal":
-            raise LLMError("مدل زبانی به این سؤال پاسخ نداد.")
+            raise LLMError("The language model declined to answer this question.")
         text = "".join(block.text for block in response.content if block.type == "text").strip()
         if response.stop_reason == "max_tokens":
             log.warning("answer hit max_tokens (%s) and was cut off", self._max_tokens)
@@ -104,9 +104,9 @@ class OpenAICompatibleLLM:
             )
         except openai.APIStatusError as e:
             log.error("OpenAI-compatible API error %s: %s", e.status_code, e.message)
-            raise LLMError("سرویس مدل زبانی خطا داد؛ دوباره امتحان کنید.") from e
+            raise LLMError("The language model service returned an error. Try again.") from e
         except openai.APIConnectionError as e:
-            raise LLMError("اتصال به سرویس مدل زبانی برقرار نشد.") from e
+            raise LLMError("Could not connect to the language model service.") from e
         text = (response.choices[0].message.content or "").strip() if response.choices else ""
         return Completion(text=text, model=response.model or self.model)
 
@@ -131,9 +131,9 @@ class OpenAICompatibleEmbedder:
                 response = await self._client.embeddings.create(model=self.model, input=batch)
             except openai.APIStatusError as e:
                 log.error("embedding API error %s: %s", e.status_code, e.message)
-                raise LLMError("سرویس embedding خطا داد؛ دوباره امتحان کنید.") from e
+                raise LLMError("The embedding service returned an error. Try again.") from e
             except openai.APIConnectionError as e:
-                raise LLMError("اتصال به سرویس embedding برقرار نشد.") from e
+                raise LLMError("Could not connect to the embedding service.") from e
             vectors.extend(item.embedding for item in sorted(response.data, key=lambda d: d.index))
         return vectors
 

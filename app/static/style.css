@@ -28,10 +28,11 @@
 
 body {
   margin: 0;
-  font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+  /* System fonts for the interface; Vazirmatn and Tahoma cover Persian text where they lack it. */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, Vazirmatn, Tahoma, sans-serif;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.8;
+  line-height: 1.65;
 }
 
 .top {

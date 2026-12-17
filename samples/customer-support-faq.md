@@ -1,25 +1,25 @@
-# راهنمای پشتیبانی مشتریان: پرسش‌های پرتکرار
+# Customer support FAQ
 
-> این سند ساختگی است و فقط برای نمایش و آزمون دستیار اسناد نوشته شده است.
+> This document is fictional. It was written only to demonstrate and test the document assistant.
 
-## ارسال سفارش
+## Shipping
 
-سفارش‌های تهران حداکثر ظرف ۲۴ ساعت کاری و سفارش‌های شهرستان ظرف ۳ تا ۵ روز کاری تحویل داده می‌شوند. برای سفارش‌های بالای ۲ میلیون تومان، ارسال رایگان است. کد رهگیری مرسوله پس از تحویل به پست، به‌صورت پیامک برای مشتری فرستاده می‌شود.
+Local orders are delivered within 24 business hours. Orders to other cities take 3 to 5 business days. Shipping is free on orders over $150. Once the parcel is handed to the courier, the customer receives the tracking code by text message.
 
-## مرجوعی و بازگشت وجه
+## Returns and refunds
 
-مشتری تا ۷ روز پس از دریافت کالا می‌تواند بدون ذکر دلیل آن را مرجوع کند، به شرط آنکه کالا استفاده نشده و بسته‌بندی آن سالم باشد. هزینه‌ی ارسال مرجوعی در صورت ایراد کالا با فروشگاه و در غیر این صورت با مشتری است.
+Customers can return an item within 7 days of delivery without giving a reason, as long as the item is unused and its packaging is intact. If the item is faulty, the store pays for return shipping; otherwise, the customer pays.
 
-وجه کالای مرجوعی حداکثر ۴۸ ساعت کاری پس از رسیدن کالا به انبار و تأیید سلامت آن، به همان کارتی که با آن پرداخت شده بازگردانده می‌شود.
+Refunds go back to the card used for the purchase, within 48 business hours after the returned item reaches our warehouse and passes inspection.
 
-## گارانتی
+## Warranty
 
-همه‌ی کالاهای الکترونیکی ۱۸ ماه گارانتی شرکتی دارند. گارانتی شامل آسیب فیزیکی، ضربه، نفوذ مایعات و نوسان برق نمی‌شود. برای استفاده از گارانتی، مشتری باید شماره‌ی سفارش و فاکتور خرید را ارائه کند.
+All electronics come with an 18-month store warranty. The warranty does not cover physical damage, drops, liquid damage or power surges. To make a warranty claim, the customer must provide the order number and the purchase invoice.
 
-## ساعات پاسخ‌گویی
+## Support hours
 
-پشتیبانی تلفنی از شنبه تا چهارشنبه ساعت ۹ تا ۱۸ و پنجشنبه‌ها ۹ تا ۱۳ پاسخ‌گو است. پیام‌های ارسالی در تلگرام و واتساپ در همین ساعات و حداکثر ظرف ۲ ساعت پاسخ داده می‌شوند.
+Phone support is available Monday to Friday from 9:00 to 18:00, and on Saturdays from 9:00 to 13:00. Messages sent on Telegram or WhatsApp are answered during the same hours, within 2 hours at most.
 
-## تغییر یا لغو سفارش
+## Changing or canceling an order
 
-تا زمانی که وضعیت سفارش «در حال پردازش» است، مشتری می‌تواند آن را از بخش «سفارش‌های من» لغو کند و مبلغ ظرف ۲۴ ساعت بازگردانده می‌شود. پس از ارسال، لغو ممکن نیست و باید از مسیر مرجوعی اقدام شود.
+While an order's status is "Processing", the customer can cancel it on the "My orders" page, and the payment is refunded within 24 hours. Once the order has shipped, it can no longer be canceled; the customer has to return it instead.

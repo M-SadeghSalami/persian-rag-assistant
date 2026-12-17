@@ -35,10 +35,10 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest
           labels: |
-            org.opencontainers.image.title=Persian RAG Assistant
-            org.opencontainers.image.description=Question answering over Persian documents, with sources
+            org.opencontainers.image.title=Document Q&A Assistant
+            org.opencontainers.image.description=Question answering over your documents, with sources and first-class Persian support
           annotations: |
-            org.opencontainers.image.description=Question answering over Persian documents, with sources
+            org.opencontainers.image.description=Question answering over your documents, with sources and first-class Persian support
       - uses: docker/build-push-action@v7
         with:
           context: .
@@ -54,8 +54,8 @@ jobs:
           for i in $(seq 1 30); do curl -fs localhost:8000/api/health && break; sleep 1; done
           curl -fs -F "file=@samples/customer-support-faq.md" localhost:8000/api/documents
           curl -fs -X POST localhost:8000/api/ask -H 'Content-Type: application/json' \
-            -d '{"question": "مدت گارانتی کالاهای الکترونیکی چقدر است؟"}' | tee answer.json
-          grep -q '۱۸ ماه' answer.json
+            -d '{"question": "How long is the warranty on electronics?"}' | tee answer.json
+          grep -q '18-month store warranty' answer.json
       - if: failure()
         run: docker logs app || true
 

@@ -1,6 +1,6 @@
 {
   "id": "PersianRagNotify",
-  "name": "Persian RAG Assistant: answered questions to Telegram",
+  "name": "Document assistant: answered questions to Telegram",
   "nodes": [
     {
       "id": "f96061be-2e11-42b8-9d38-62fcb35d3034",
@@ -27,7 +27,7 @@
         "resource": "message",
         "operation": "sendMessage",
         "chatId": "",
-        "text": "=سؤال تازه از {{ $json.body.channel }}{{ $json.body.user ? ' (@' + $json.body.user + ')' : '' }}\n\n❓ {{ $json.body.question }}\n\n💬 {{ $json.body.answer.length > 3000 ? $json.body.answer.slice(0, 3000) + '…' : $json.body.answer }}\n\n📚 منابع: {{ $json.body.sources.length ? $json.body.sources.map(s => s.title).filter((t, i, all) => all.indexOf(t) === i).join('، ') : 'ندارد' }}{{ $json.body.mode === 'empty' ? '\\n⚠️ جواب این سؤال در اسناد نبود.' : '' }}",
+        "text": "=New question from {{ $json.body.channel }}{{ $json.body.user ? ' (@' + $json.body.user + ')' : '' }}\n\n❓ {{ $json.body.question }}\n\n💬 {{ $json.body.answer.length > 3000 ? $json.body.answer.slice(0, 3000) + '…' : $json.body.answer }}\n\n📚 Sources: {{ $json.body.sources.length ? $json.body.sources.map(s => s.title).filter((t, i, all) => all.indexOf(t) === i).join(', ') : 'none' }}{{ $json.body.mode === 'empty' ? '\\n⚠️ The documents did not contain the answer to this question.' : '' }}",
         "additionalFields": {
           "appendAttribution": false
         }

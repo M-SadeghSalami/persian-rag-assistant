@@ -32,12 +32,12 @@ DEMO = Path(__file__).resolve().parent
 REPO = "https://github.com/M-SadeghSalami/persian-rag-assistant"
 
 BANNER = f"""<div class="demo-banner" role="note"><p>
-<strong>نسخه‌ی نمایشی در مرورگر:</strong> جست‌وجو در خود مرورگر و فقط روی دو سند نمونه‌ی ساختگی انجام می‌شود، در
-حالت «فقط جست‌وجو» و بدون مدل زبانی. برنامه‌ی کامل، با جواب‌های مدل زبانی، بارگذاری سند، ربات و API، با Docker
-اجرا می‌شود: <a href="{REPO}">کد و راهنما در GitHub</a>
+<strong>Browser demo:</strong> search runs in your browser over two fictional sample documents, in search-only
+mode without a language model. The full app, with language-model answers, document upload, the bot and the API,
+runs with Docker: <a href="{REPO}">code and setup on GitHub</a>
 </p></div>"""
 
-DOCS_NOTE = '<p class="hint">در این نسخه‌ی نمایشی دو سند نمونه از قبل بارگذاری شده‌اند.</p>'
+DOCS_NOTE = '<p class="hint">Two sample documents are already loaded in this demo.</p>'
 
 
 def fts5_folding() -> dict[str, object]:
@@ -89,14 +89,14 @@ def export_data(store: Store, top_k: int = 5) -> dict[str, object]:
 def demo_page(html: str) -> str:
     """The app's index.html with the demo's banner, note and scripts."""
     edits = [
-        ("<title>دستیار اسناد</title>", "<title>دستیار اسناد · نسخه‌ی نمایشی</title>"),
+        ("<title>Document assistant</title>", "<title>Document assistant · Demo</title>"),
         (
             '<link rel="stylesheet" href="style.css">',
             '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="demo.css">',
         ),
         ("<body>", f'<body class="demo">\n{BANNER}'),
-        ("<h2>اسناد</h2>", f"<h2>اسناد</h2>\n      {DOCS_NOTE}"),
-        ('<a href="/docs">مستندات API</a>', f'<a href="{REPO}">کد و راهنمای اجرا در GitHub</a>'),
+        ("<h2>Documents</h2>", f"<h2>Documents</h2>\n      {DOCS_NOTE}"),
+        ('<a href="/docs">API documentation</a>', f'<a href="{REPO}">Code and setup on GitHub</a>'),
         (
             '<script src="app.js"></script>',
             '<script src="search.js"></script>\n  <script src="demo.js"></script>\n  <script src="app.js"></script>',

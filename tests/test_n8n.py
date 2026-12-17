@@ -24,9 +24,9 @@ def sent_payload() -> dict:
 
     async def send():
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
-            answer = Answer("جواب [1]", [Source(1, 3, "سند", "متن", 1.0)], mode="llm", model="m")
+            answer = Answer("The answer [1]", [Source(1, 3, "A document", "Some text", 1.0)], mode="llm", model="m")
             await WebhookNotifier("https://n8n.example/webhook/x", "secret", http).question_answered(
-                "سؤال", answer, channel="api", user=None
+                "A question", answer, channel="api", user=None
             )
 
     asyncio.run(send())
