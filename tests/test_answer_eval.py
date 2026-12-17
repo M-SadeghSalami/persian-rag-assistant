@@ -56,6 +56,8 @@ def test_typography_does_not_hide_a_fact():
     assert contains(prepare("an 18‑month warranty"), "18-month")  # non-breaking hyphen
     assert contains(prepare("The warranty doesn’t cover it."), "doesn't cover")  # curly apostrophe
     assert contains(prepare("**۹ روز**"), "9")  # Markdown bold
+    assert contains(prepare("The warranty does **not** cover liquid damage."), "does not cover")
+    assert contains(prepare("Paid at *1.4 times* the __hourly__ wage."), "1.4 times the hourly wage")
     assert contains(prepare("گارانتی شامل نفوذ مايعات نمی‌شود"), "نمی‌شود")
     assert contains(prepare("گارانتی شامل نفوذ مایعات نمیشود"), "نمیشود")
 
@@ -75,6 +77,7 @@ def test_refusals_in_both_languages():
     assert is_refusal("متن‌های موجود در اسناد، هیچ اشاره‌ای به زبان‌های برنامه‌نویسی ندارند.")
     assert is_refusal("The excerpts make no reference to exchange rates.")
     assert is_refusal("این سؤال در مستندات موجود پاسخ داده نشده است.")
+    assert is_refusal("I don't have that information.")
     assert not is_refusal("بله، پیام‌های تلگرام حداکثر ظرف ۲ ساعت پاسخ داده می‌شوند [1].")
     assert not is_refusal("Shipping is free on orders over $150 [1].")
     assert not is_refusal("مرخصی استعلاجی از سهمیه‌ی مرخصی استحقاقی کم نمی‌شود [1].")

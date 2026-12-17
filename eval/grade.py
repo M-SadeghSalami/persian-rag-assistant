@@ -6,8 +6,8 @@ and grade the raw results in eval/results/ again.
 - Key facts: each answerable question lists the facts a correct answer must contain, each with
   accepted wordings (eval/dataset-*.json). A fact counts when one of its wordings appears in the
   answer, after the same normalization as search (Persian and Arabic digits become Latin digits,
-  Arabic letters become Persian ones) and with citation markers removed. A number must not be
-  part of a longer number: "9" does not match "19" or "9.5".
+  Arabic letters become Persian ones), with citation markers and Markdown emphasis removed. A
+  number must not be part of a longer number: "9" does not match "19" or "9.5".
 - Yes/no questions also name the expected verdict; an answer that opens with the opposite one
   ("No, ..." when the documents say yes) is wrong even if it contains the facts.
 - Citations are excerpt numbers in square brackets, such as [1] or [1][2], in any digits.
@@ -40,6 +40,7 @@ _PUNCTUATION = str.maketrans(
         "\u2007": " ",
     }
 )
+_EMPHASIS = re.compile(r"\*+|_{2,}")  # Markdown bold and italics, as in "does **not** cover"
 _SPACES = re.compile(r"\s+")
 _WORD = re.compile(r"[^\W_]+")
 
@@ -76,6 +77,10 @@ REFUSAL_PHRASES = [
     "do not have information",
     "don't have any information",
     "do not have any information",
+    "don't have that information",
+    "do not have that information",
+    "don't have the information",
+    "do not have the information",
     "doesn't provide",
     "does not provide",
     "don't provide",
@@ -152,8 +157,8 @@ def citations(answer: str) -> list[int]:
 
 
 def prepare(text: str) -> str:
-    """Text as the rules compare it: without citations, normalized, with plain punctuation."""
-    text = normalize(strip_citations(text)).translate(_PUNCTUATION)
+    """Text as the rules compare it: without citations or emphasis, normalized, with plain punctuation."""
+    text = normalize(_EMPHASIS.sub("", strip_citations(text))).translate(_PUNCTUATION)
     return _SPACES.sub(" ", text).strip()
 
 
