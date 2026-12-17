@@ -1,0 +1,142 @@
+name: LLM eval
+
+# Answers and retrieval measured with real open models, served by Ollama on the runner's CPU.
+# Runs on demand, and on pushes to main, or to a branch named eval/..., that change the app or the
+# evaluation. The method and the latest results: docs/evaluation.md.
+on:
+  workflow_dispatch:
+    inputs:
+      chat_model:
+        description: Ollama model that writes the answers
+        default: gpt-oss:20b
+      embedding_models:
+        description: Ollama embedding models to compare, space-separated (the first one also serves hybrid answers)
+        default: bge-m3 qwen3-embedding:0.6b embeddinggemma
+  push:
+    branches: [main, "eval/**"]
+    paths:
+      - "app/**"
+      - "eval/**"
+      - "!eval/results/**"
+      - ".github/workflows/llm-eval.yml"
+      - ".github/scripts/ollama.sh"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: llm-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash  # with pipefail, so `... | tee` fails when the command fails
+
+env:
+  OLLAMA_IMAGE: ollama/ollama:0.40.23
+  CHAT_MODEL: ${{ inputs.chat_model || 'gpt-oss:20b' }}
+  EMBEDDING_MODELS: ${{ inputs.embedding_models || 'bge-m3 qwen3-embedding:0.6b embeddinggemma' }}
+  SHARDS: 6  # the number of shards in the answers matrix below
+
+jobs:
+  retrieval:
+    name: Retrieval, keyword vs hybrid
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EMBEDDING_BASE_URL: http://localhost:11434/v1
+      EMBEDDING_API_KEY: ollama
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Start Ollama with the embedding models
+        env:
+          META: results/meta-retrieval.json
+          JOB_LABEL: retrieval
+        run: .github/scripts/ollama.sh $EMBEDDING_MODELS
+      - name: Keyword and hybrid search, with each embedding model
+        run: |
+          for model in $EMBEDDING_MODELS; do
+            EMBEDDING_MODEL="$model" python -m eval.run --strict --markdown \
+              --json "results/retrieval-${model//[:\/]/-}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: retrieval
+          path: results/
+
+  answers:
+    name: Answers, ${{ matrix.retrieval }} search, shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        retrieval: [keyword, hybrid]
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      LLM_PROVIDER: openai
+      OPENAI_BASE_URL: http://localhost:11434/v1
+      OPENAI_API_KEY: ollama
+      EMBEDDING_BASE_URL: http://localhost:11434/v1
+      EMBEDDING_API_KEY: ollama
+      RETRIEVAL: ${{ matrix.retrieval }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Start Ollama with the models
+        env:
+          META: results/meta-answers-${{ matrix.retrieval }}-${{ matrix.shard }}.json
+          JOB_LABEL: answers, ${{ matrix.retrieval }} search, shard ${{ matrix.shard }}
+        run: |
+          models="$CHAT_MODEL"
+          if [ "$RETRIEVAL" = hybrid ]; then models="${EMBEDDING_MODELS%% *} $models"; fi
+          .github/scripts/ollama.sh $models
+      - name: Answer this shard's questions
+        run: |
+          if [ "$RETRIEVAL" = hybrid ]; then export EMBEDDING_MODEL="${EMBEDDING_MODELS%% *}"; fi
+          LLM_MODEL="$CHAT_MODEL" python -m eval.answers --retrieval "$RETRIEVAL" \
+            --shard "$SHARD/$SHARDS" --out "results/answers-$RETRIEVAL-$SHARD.jsonl"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: answers-${{ matrix.retrieval }}-${{ matrix.shard }}
+          path: results/
+
+  report:
+    name: Report
+    needs: [retrieval, answers]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v8
+        with:
+          path: results
+      - name: Grade the answers and write the tables
+        run: |
+          python -m eval.report results --details results/details.md --json results/summary.json \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: llm-eval-results
+          path: results/
