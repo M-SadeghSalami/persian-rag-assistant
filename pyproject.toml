@@ -1,0 +1,21 @@
+[project]
+name = "persian-rag-assistant"
+version = "1.0.0"
+description = "Question answering over Persian documents: FastAPI, hybrid search, Claude or any OpenAI-compatible model, Telegram/Bale bot and webhooks."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # Persian text legitimately uses look-alike characters
+    "SIM905",  # word lists written as one string are easier to read
+]

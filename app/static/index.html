@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دستیار اسناد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>دستیار اسناد</h1>
+      <p class="sub">سؤالتان را بپرسید؛ جواب از روی اسناد خودتان می‌آید، با ذکر منبع.</p>
+    </div>
+    <span id="status" class="badge">…</span>
+  </header>
+
+  <main class="layout">
+    <section class="panel ask">
+      <form id="ask-form">
+        <label for="question" class="visually-hidden">سؤال</label>
+        <textarea id="question" rows="3" maxlength="2000" placeholder="مثلاً: سقف مرخصی استحقاقی در سال چند روز است؟" required></textarea>
+        <div class="row">
+          <span class="hint">Ctrl + Enter برای ارسال</span>
+          <button type="submit" id="ask-button">بپرس</button>
+        </div>
+      </form>
+
+      <div id="answer" class="answer" hidden>
+        <div id="answer-text" class="answer-text"></div>
+        <div id="answer-meta" class="meta"></div>
+        <h2 id="sources-title" class="sources-title" hidden>منابع</h2>
+        <ol id="sources" class="sources"></ol>
+      </div>
+    </section>
+
+    <aside class="panel docs">
+      <h2>اسناد</h2>
+      <form id="upload-form" class="drop" tabindex="0">
+        <input type="file" id="file" accept=".txt,.md,.pdf,.docx" multiple hidden>
+        <p><strong>فایل را اینجا رها کنید</strong> یا <button type="button" class="link" id="pick">انتخاب کنید</button></p>
+        <p class="hint">PDF، DOCX، TXT و MD — حداکثر ۱۰ مگابایت</p>
+      </form>
+      <p id="upload-status" class="hint" role="status"></p>
+      <ul id="doc-list" class="doc-list"></ul>
+      <p id="doc-empty" class="hint" hidden>هنوز سندی اضافه نشده است.</p>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <a href="/docs">مستندات API</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
