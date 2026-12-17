@@ -3,6 +3,7 @@
     python -m eval.run              # both question sets, report in the terminal
     python -m eval.run --set fa     # only the Persian set
     python -m eval.run --markdown   # the same report as Markdown (CI writes it to the job summary)
+    python -m eval.run --json r.json  # also save the scores and every question's rank as JSON
 
 There are two question sets. The English set (dataset-en.json) asks about the English sample
 documents in samples/. The Persian set (dataset-fa.json) asks about their Persian versions in
@@ -15,7 +16,11 @@ contain. A question is found at rank r when the r-th search result is a chunk of
 containing the phrase. Out-of-domain questions should find nothing.
 
 Keyword search (BM25) is always evaluated. Hybrid search is evaluated too when an embedding
-model is configured (EMBEDDING_MODEL, see .env.example); it calls that service.
+model is configured (EMBEDDING_MODEL, see .env.example); it calls that service. If the service
+fails, the report falls back to keyword search alone, unless --strict is given.
+
+The answer labels in the sets (facts, expect, forbidden) are used by the answer evaluation,
+eval/answers.py.
 """
 
 from __future__ import annotations
@@ -61,6 +66,12 @@ class Item:
     question: str
     document: str | None
     answer_contains: str | None
+    # Answer labels (see eval/grade.py): the facts a correct answer contains, each with accepted
+    # wordings; the verdict of a yes/no question; for out-of-domain questions, words that only an
+    # answer from outside knowledge would contain.
+    facts: tuple[tuple[str, ...], ...] = ()
+    expect: str | None = None
+    forbidden: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -97,7 +108,17 @@ class Report:
 
 
 def load_dataset(eval_set: EvalSet = SETS["en"]) -> list[Item]:
-    return [Item(**row) for row in json.loads(eval_set.dataset.read_text(encoding="utf-8"))]
+    rows = json.loads(eval_set.dataset.read_text(encoding="utf-8"))
+    return [
+        Item(
+            **{
+                **row,
+                "facts": tuple(tuple(fact) for fact in row.get("facts", [])),
+                "forbidden": tuple(row.get("forbidden", [])),
+            }
+        )
+        for row in rows
+    ]
 
 
 def question_types(items: list[Item]) -> list[str]:
@@ -189,6 +210,28 @@ def render(eval_set: EvalSet, reports: list[Report], settings: Settings, chunks:
     return "\n".join(line.rstrip() for line in lines).rstrip() + "\n"
 
 
+def to_json(reports: list[Report], chunks: int) -> dict:
+    """A set's scores, and the rank of every question, for --json."""
+    return {
+        "chunks": chunks,
+        "methods": {
+            r.method: {
+                "hit@1": round(r.hit_at(1), 4),
+                "hit@3": round(r.hit_at(3), 4),
+                "mrr": round(r.mrr, 4),
+                "answerable": len(r.answerable),
+                "out_of_domain": len(r.out_of_domain),
+                "out_of_domain_without_results": r.rejected,
+                "questions": [
+                    {"question": o.item.question, "type": o.item.type, "rank": o.rank, "results": o.results}
+                    for o in r.outcomes
+                ],
+            }
+            for r in reports
+        },
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--set", choices=[*SETS, "all"], default="all", help="question set (default: all)")
@@ -196,6 +239,8 @@ def main() -> None:
     parser.add_argument("-k", type=int, default=None, help="results per question (default: TOP_K)")
     parser.add_argument("--chunk-size", type=int, default=None)
     parser.add_argument("--chunk-overlap", type=int, default=None)
+    parser.add_argument("--json", type=Path, default=None, metavar="PATH", help="also write the results as JSON")
+    parser.add_argument("--strict", action="store_true", help="fail if the embedding service fails")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -209,17 +254,31 @@ def main() -> None:
     selected = list(SETS.values()) if args.set == "all" else [SETS[args.set]]
 
     sections = []
+    results = {
+        "k": k,
+        "chunk_size": settings.chunk_size,
+        "chunk_overlap": settings.chunk_overlap,
+        "embedding_model": settings.embedding_model,
+        "sets": {},
+    }
     with tempfile.TemporaryDirectory() as workdir:
         for eval_set in selected:
             try:
                 reports, chunks = asyncio.run(evaluate(settings, embedder, Path(workdir) / "hybrid", k, eval_set))
             except LLMError as e:
+                if args.strict:
+                    raise SystemExit(f"Embedding service failed: {e}") from e
                 print(f"Embedding service failed ({e}); evaluating keyword search only.", file=sys.stderr)
                 embedder = None
                 note = "Hybrid search: not evaluated (the embedding service failed)."
+                results["embedding_model"] = None
                 reports, chunks = asyncio.run(evaluate(settings, None, Path(workdir) / "keyword", k, eval_set))
             sections.append(render(eval_set, reports, settings, chunks, k, args.markdown))
+            results["sets"][eval_set.key] = to_json(reports, chunks)
     print("\n".join(sections) + (f"\n{note}\n" if note else ""))
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
