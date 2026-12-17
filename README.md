@@ -8,7 +8,7 @@
 
 Upload your organization's documents (PDF, Word, plain text) and ask questions about them. Answers come only from those documents, and each sentence is followed by the number of the passage it came from. The same assistant is available in three ways: a web page, a Telegram or Bale bot, and an API for n8n and CRM integrations.
 
-The interface and the sample documents are in English. Persian is supported as a first-class language: Persian text is normalized for search, the model is told to answer Persian questions in Persian, and a separate Persian question set measures retrieval quality.
+The interface and the sample documents are in English. Persian is supported as a first-class language: Persian text is normalized for search, the model is told to answer Persian questions in Persian, and a separate Persian question set measures both search and answers.
 
 **[Try the demo in your browser](https://m-sadeghsalami.github.io/persian-rag-assistant/)**. It runs without a server or a language model, in search-only mode over two sample documents. [Details](#browser-demo)
 
@@ -20,7 +20,7 @@ The interface and the sample documents are in English. Persian is supported as a
 
 - **English and Persian:** English works out of the box. For Persian, search normalizes the Arabic and Persian forms of letters (ي/ی, ك/ک), Persian and Arabic digits, diacritics, the half-space (zero-width non-joiner) and letters scrambled by PDF extraction, so a question typed on an Arabic keyboard still gets an answer. Persian text in questions, answers and sources is shown right to left.
 - **BM25 search with SQLite FTS5:** no separate search service needed. If embeddings are configured, **hybrid search** combines both with Reciprocal Rank Fusion.
-- **Answers with citations:** the model is told to answer only from the retrieved passages, in the language of the question, to cite the source of each sentence as `[1]`, and to say so when the answer is not in the documents.
+- **Answers with citations:** the model is told to answer only from the retrieved passages, in the language of the question, to cite the source of each sentence as `[1]`, and to say so when the answer is not in the documents. In the [answer evaluation](#answer-evaluation-with-a-real-model), all 100 answers that `gpt-oss:20b` wrote were in the language of the question.
 - **Prompt-injection hardening:** document text goes to the model as data, not as instructions.
 - **Your choice of model:**
   - Claude through Anthropic's official SDK, with automatic fallback when the model refuses
@@ -53,7 +53,7 @@ flowchart LR
 ### Ready-made image
 
 ```bash
-docker run -d -p 8000:8000 -v rag-data:/srv/data ghcr.io/m-sadeghsalami/persian-rag-assistant:1.1.0
+docker run -d -p 8000:8000 -v rag-data:/srv/data ghcr.io/m-sadeghsalami/persian-rag-assistant:1.2.0
 ```
 
 The image is built for linux/amd64 and linux/arm64. To configure a language model, also add `--env-file .env`. Each version is published from a tag on GitHub. Before the release is created, the published image is tested with a sample document and a question. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
@@ -82,9 +82,11 @@ uvicorn app.main:get_app --factory --reload
 |---|---|
 | Claude | `ANTHROPIC_API_KEY=...` (default model: `claude-opus-5-5`) |
 | Claude through a gateway | Also `ANTHROPIC_BASE_URL=...`, and `ANTHROPIC_FALLBACKS=false` if needed |
-| Ollama, fully local | `LLM_PROVIDER=openai`, `OPENAI_BASE_URL=http://host.docker.internal:11434/v1`, `OPENAI_API_KEY=ollama`, `LLM_MODEL=qwen2.5:7b` |
+| Ollama, fully local | `LLM_PROVIDER=openai`, `OPENAI_BASE_URL=http://host.docker.internal:11434/v1`, `OPENAI_API_KEY=ollama`, `LLM_MODEL=gpt-oss:20b` |
 | Any OpenAI-compatible server | `LLM_PROVIDER=openai`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `LLM_MODEL` |
 | No model | None. Answers come back in search mode |
+
+`gpt-oss:20b` is the model measured in the [answer evaluation](#answer-evaluation-with-a-real-model). It is a 13.8 GB download, and it ran on 4 CPU cores with 15 GB of RAM, without a GPU.
 
 For hybrid search, configure an OpenAI-compatible embedding model. For example, the multilingual `bge-m3` on Ollama covers both English and Persian:
 
@@ -201,21 +203,43 @@ python -m eval.run            # both sets
 python -m eval.run --set fa   # one set: en or fa
 ```
 
-Results for keyword search (BM25) with the default settings: 900-character chunks with a 150-character overlap, and 5 results per question. The two documents of each set split into 5 chunks.
+Results with the default settings: 900-character chunks with a 150-character overlap, and 5 results per question. The two documents of each set split into 5 chunks. Hybrid search was measured with the multilingual `bge-m3` embedding model on Ollama, in [CI](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/runs/50079117313).
 
-| Metric | English set | Persian set |
-|---|---|---|
-| hit@1 (the right chunk is the first result) | 0.86 | 0.82 |
-| hit@3 | 1.00 | 0.91 |
-| MRR | 0.93 | 0.86 |
-| Unrelated questions that returned no results | 3 of 5 | 3 of 5 |
+| Metric | English, keyword (BM25) | English, hybrid | Persian, keyword (BM25) | Persian, hybrid |
+|---|---|---|---|---|
+| hit@1 (the right chunk is the first result) | 0.86 | 0.86 | 0.82 | 0.95 |
+| hit@3 | 1.00 | 1.00 | 0.91 | 1.00 |
+| MRR | 0.93 | 0.92 | 0.86 | 0.98 |
+| Unrelated questions that returned no results | 3 of 5 | 0 of 5 | 3 of 5 | 0 of 5 |
 
 - With only 5 chunks in each set, hit@3 is an easy bar; hit@1 and MRR say more.
-- English: the 3 questions not ranked first all use different words from the document; each is found at rank 2. Two unrelated questions return results because they share a word with the documents: "How do I make lasagna?" (make) and "What are the opening hours of the central bank?" (hours).
-- Persian: every question typed on an Arabic keyboard or written with Latin or Arabic digits is found at rank 1, thanks to text normalization. Two questions that use completely different words, such as «ضمانت گوشی» ("phone guarantee") instead of «گارانتی» ("warranty"), are not found, because keyword search needs a shared word. Two unrelated questions share words with the documents and return results, such as «ساعت کاری بانک ملی» ("Bank Melli's opening hours").
-- Hybrid search with embeddings is built for questions that share no words with the documents, but it has not yet been measured with a real embedding model. When an unrelated question returns results, it is the language model's job to tell that the answer is not in the documents.
+- English, keyword search: the 3 questions not ranked first all use different words from the document; each is found at rank 2. Two unrelated questions return results because they share a word with the documents: "How do I make lasagna?" (make) and "What are the opening hours of the central bank?" (hours).
+- Persian, keyword search: every question typed on an Arabic keyboard or written with Latin or Arabic digits is found at rank 1, thanks to text normalization. Two questions that use completely different words, such as «ضمانت گوشی» ("phone guarantee") instead of «گارانتی» ("warranty"), are not found, because keyword search needs a shared word. Two unrelated questions share words with the documents and return results, such as «ساعت کاری بانک ملی» ("Bank Melli's opening hours").
+- Hybrid search finds both Persian questions that keyword search misses, and ranks all but one Persian question first. In English it does not help: keyword search already finds every question in the top 3, and with `bge-m3` one question drops from rank 2 to rank 3. `qwen3-embedding:0.6b` and `embeddinggemma` give the same Persian results as `bge-m3` and leave the English ranks as keyword search has them. With 5 chunks per set, these sets are too small to tell embedding models apart.
+- Vector search always returns the nearest chunks, so with hybrid search every unrelated question reaches the language model, which has to say that the answer is not in the documents. The [answer evaluation](#answer-evaluation-with-a-real-model) measures that.
 
-The evaluation also runs as a test, which fails if retrieval quality falls clearly below these numbers (the thresholds are about 0.05 under each score). CI also writes the full report of every run to the job summary.
+The keyword search evaluation also runs as a test, which fails if its quality falls clearly below these numbers (the thresholds are about 0.05 under each score). CI also writes the full report of every run to the job summary. Hybrid search needs an embedding server, so the [LLM eval workflow](.github/workflows/llm-eval.yml) measures it.
+
+## Answer evaluation with a real model
+
+The retrieval numbers above stop at search. To measure the answers too, a language model answered both question sets through the app's own pipeline: search, the prompt and the model. Fixed rules then graded each answer against key facts that were written from the documents before any run, with no language model as a judge. `gpt-oss:20b` wrote the answers, on Ollama on GitHub's CPU runners. Version 1.2.0 ([run 50079117313](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/runs/50079117313)):
+
+| | English, keyword (BM25) | English, hybrid | Persian, keyword (BM25) | Persian, hybrid |
+|---|---|---|---|---|
+| Correct answers (every key fact) | 21/22 | 21/22 | 20/22 | 19/22 |
+| Cited the document that holds the answer | 22/22 | 22/22 | 20/22 | 22/22 |
+| Unrelated questions declined | 5/5 | 5/5 | 4/5 | 5/5 |
+| Unrelated questions answered from outside knowledge | 0/5 | 0/5 | 0/5 | 0/5 |
+| Model answers in the question's language | 24/24 | 27/27 | 22/22 | 27/27 |
+| Seconds per model answer, median | 56 | 80 | 88 | 111 |
+
+- 81 of the 88 answers to answerable questions (22 for each set and search method) had every key fact. Two misses are Persian questions in other words that keyword search does not find; hybrid search finds them, and the model answered both. The others: two answers to an ambiguous keyword query, two that misspell «میلیون» ("million"), and one that leaves out half of the answer.
+- No answer used outside knowledge. Every unrelated question was declined; the rules count 19 of 20, because they miss one Persian wording.
+- Every model answer was in the language of its question. In the first run, 6 of 51 answers to English questions came back in Persian, until the prompt named both languages.
+- On 4 CPU cores without a GPU, the median answer took 56 to 111 seconds.
+- Runs 2 and 3 used the same model and prompt, and the Persian hybrid score moved from 22 to 19 of 22 between them: one run is a rough measure.
+
+The method, all three runs, the answers that the rules and a reader judge differently, and the limits of 27 questions per language are in [docs/evaluation.md](docs/evaluation.md). The raw answers are in [`eval/results/`](eval/results/).
 
 ## Browser demo
 
@@ -239,6 +263,8 @@ The tests need no keys and no external services. The model, the embeddings and t
 - Runs the example workflow inside n8n.
 - Scans the Python and JavaScript code with CodeQL.
 
+When the app or the evaluation changes, a separate workflow measures answers and hybrid search with open models on Ollama. See [docs/evaluation.md](docs/evaluation.md).
+
 ## Project structure
 
 ```text
@@ -254,7 +280,9 @@ app/
   static/              Web page (HTML, CSS and JavaScript, no framework)
 samples/               Two fictional sample documents in English
   fa/                  The same documents in Persian
-eval/                  Retrieval evaluation: English and Persian question sets, and the script
+eval/                  Evaluation: question sets with labels, search and answer runners, grading
+  results/             Raw answers and grades of every real-model run
+docs/                  The evaluation write-up, and the screenshot
 n8n/                   Example n8n workflow and sample event
 demo/                  Browser demo: search in JavaScript and page build
 tests/                 Tests
@@ -264,7 +292,9 @@ tests/                 Tests
 
 - The web interface is in English only; there is no language switch. Version 1.0.0 had a Persian interface.
 - Scanned PDFs have no text layer and need OCR. Some Persian PDFs also scramble the order of letters during extraction.
-- Keyword search does not stem words, so "fathers" does not match "father". Hybrid search with embeddings covers this, but it has not been measured yet.
+- Keyword search does not stem words, so "fathers" does not match "father". Hybrid search also finds questions in other words, such as the two Persian ones that keyword search misses, but it needs an embedding model.
+- Answers were measured with one open model, `gpt-oss:20b`, on 27 questions per language. Claude, the default model, has not been measured on these sets.
+- When search finds nothing, the app replies with a fixed message in English, also to a Persian question.
 - Vector search is brute force, which is enough for a few thousand chunks. For more, pgvector or Qdrant is a better fit.
 - Each question stands alone; there is no conversation memory.
 - One API key covers the whole server; users and organizations are not separated.

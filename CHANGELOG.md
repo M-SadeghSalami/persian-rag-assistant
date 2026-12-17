@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.0] - 2026-12-17
+
+Answers are now measured with a real language model, and two weaknesses that this measurement found are fixed.
+
+- **Answer evaluation with a real model:** both question sets go through the app's own pipeline, with `gpt-oss:20b` on Ollama on GitHub's CPU runners. Fixed rules grade the answers: key facts, citations, declined unrelated questions, outside knowledge, the answer's language, time and tokens. In the run of this version, 81 of 88 answers to answerable questions had every key fact, no answer used outside knowledge, and every model answer was in the language of its question. The rules count 19 of 20 unrelated questions as declined; a reading of every answer finds the 20th declined too. Method, every run and limitations: [docs/evaluation.md](https://github.com/M-SadeghSalami/persian-rag-assistant/blob/main/docs/evaluation.md).
+- **Hybrid search measured:** with `bge-m3` embeddings, Persian hit@1 rises from 0.82 to 0.95 and MRR from 0.86 to 0.98; English stays at hit@1 0.86. `qwen3-embedding:0.6b` and `embeddinggemma` give the same Persian results.
+- **Answer language:** the prompt now names both languages. In the first run, 6 of 51 model answers to English questions were in Persian; in the two runs since, none of 51.
+- **Plain-text answers:** the app removes Markdown bold from answers and writes 【1】 citations as [1], which the web page links to their sources. The model had added bold to about 1 answer in 10.
+- **Token counts:** the Claude and OpenAI-compatible clients read the prompt and output token counts that the server reports.
+- **Fixed:** the retrieval evaluation failed with "Event loop is closed" when it ran hybrid search on both sets with a real embedding server.
+
 ## [1.1.0] - 2026-12-17
 
 The assistant is now in English, with Persian as a first-class supported language.
