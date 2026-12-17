@@ -1,10 +1,14 @@
 # دستیار پرسش‌وپاسخ روی اسناد فارسی (RAG)
 
 [![CI](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/codeql.yml/badge.svg)](https://github.com/M-SadeghSalami/persian-rag-assistant/actions/workflows/codeql.yml)
+[![Release](https://img.shields.io/github/v/release/M-SadeghSalami/persian-rag-assistant)](https://github.com/M-SadeghSalami/persian-rag-assistant/releases)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 اسناد سازمان را (PDF، Word، متن) بارگذاری کنید و درباره‌شان سؤال بپرسید. جواب فقط از روی همین اسناد ساخته می‌شود و کنار هر جمله، شماره‌ی بخشی از سند که جواب از آن آمده نوشته می‌شود. همین دستیار از سه راه در دسترس است: صفحه‌ی وب، ربات تلگرام یا بله، و API برای اتصال به n8n و CRM.
+
+**[نسخه‌ی نمایشی را در مرورگر امتحان کنید](https://m-sadeghsalami.github.io/persian-rag-assistant/)**. این نسخه بدون سرور و بدون مدل زبانی، در حالت فقط جست‌وجو روی دو سند نمونه کار می‌کند. [جزئیات](#نسخه‌ی-نمایشی-در-مرورگر)
 
 ![صفحه‌ی وب دستیار](docs/screenshot.png)
 
@@ -44,7 +48,15 @@ flowchart LR
 
 ## راه‌اندازی سریع
 
-### با Docker
+### با ایمیج آماده
+
+```bash
+docker run -d -p 8000:8000 -v rag-data:/srv/data ghcr.io/m-sadeghsalami/persian-rag-assistant:1.0.0
+```
+
+ایمیج برای linux/amd64 و linux/arm64 ساخته شده است. برای تنظیم مدل زبانی، `--env-file .env` را هم اضافه کنید. هر نسخه با یک tag در GitHub منتشر می‌شود. ایمیج منتشرشده، پیش از ساختن release، با یک سند نمونه و یک سؤال امتحان می‌شود. فهرست تغییرات در [CHANGELOG.md](CHANGELOG.md) است.
+
+### با Docker، از روی کد
 
 ```bash
 cp .env.example .env        # کلید مدل یا آدرس Ollama را در .env بنویسید (اختیاری)
@@ -204,6 +216,15 @@ python -m eval.run
 
 این ارزیابی جزو تست‌ها هم اجرا می‌شود. اگر کیفیت جست‌وجو کمی پایین‌تر از همین اعداد بیاید، تست شکست می‌خورد. گزارش کامل هر اجرا هم در خلاصه‌ی CI نوشته می‌شود.
 
+## نسخه‌ی نمایشی در مرورگر
+
+[نسخه‌ی نمایشی](https://m-sadeghsalami.github.io/persian-rag-assistant/) همان صفحه‌ی وب برنامه است که بدون سرور روی GitHub Pages اجرا می‌شود:
+
+- دو سند نمونه با همان کد سرور بخش‌بندی و ایندکس می‌شوند. بخش‌ها و توکن‌هایی که SQLite FTS5 برایشان ذخیره کرده، در یک فایل JSON کنار صفحه قرار می‌گیرند.
+- جست‌وجو در خود مرورگر انجام می‌شود. [`demo/search.js`](demo/search.js) نرمال‌سازی سؤال و رتبه‌بندی `bm25()` در FTS5 را به JavaScript برگردانده است.
+- یک تست این کد را با Node روی همه‌ی سؤال‌های ارزیابی و چند حالت خاص اجرا می‌کند. رتبه‌بندی و امتیازها باید با خود SQLite یکی باشند.
+- این نسخه مدل زبانی ندارد و بارگذاری و حذف سند در آن غیرفعال است.
+
 ## تست
 
 ```bash
@@ -211,7 +232,11 @@ pytest
 ruff check .
 ```
 
-تست‌ها به هیچ کلید یا سرویس بیرونی نیاز ندارند. مدل، embedding و API تلگرام با نسخه‌های جعلی جایگزین می‌شوند. کد اتصال به Claude و سرورهای سازگار با OpenAI هم با سرور HTTP شبیه‌سازی‌شده تست می‌شود، از ساختن درخواست تا خواندن جواب و مدیریت خطا. در CI، کانتینر Docker هم ساخته و با یک سؤال واقعی امتحان می‌شود.
+تست‌ها به هیچ کلید یا سرویس بیرونی نیاز ندارند. مدل، embedding و API تلگرام با نسخه‌های جعلی جایگزین می‌شوند. کد اتصال به Claude و سرورهای سازگار با OpenAI هم با سرور HTTP شبیه‌سازی‌شده تست می‌شود، از ساختن درخواست تا خواندن جواب و مدیریت خطا. در CI این کارها هم انجام می‌شود:
+
+- کانتینر Docker ساخته و با یک سؤال واقعی امتحان می‌شود.
+- workflow نمونه داخل n8n اجرا می‌شود.
+- CodeQL کد Python و JavaScript را بررسی می‌کند.
 
 ## ساختار پروژه
 
@@ -229,6 +254,7 @@ app/
 samples/               دو سند نمونه‌ی ساختگی
 eval/                  ارزیابی کیفیت جست‌وجو: سؤال‌ها و اسکریپت
 n8n/                   workflow نمونه‌ی n8n و رویداد نمونه
+demo/                  نسخه‌ی نمایشی: جست‌وجو در JavaScript و ساخت صفحه
 tests/                 تست‌ها
 ```
 
