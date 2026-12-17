@@ -232,6 +232,30 @@ def to_json(reports: list[Report], chunks: int) -> dict:
     }
 
 
+async def evaluate_sets(
+    settings: Settings, embedder: Embedder | None, workdir: Path, k: int, eval_sets: list[EvalSet], strict: bool
+) -> tuple[list[tuple[EvalSet, list[Report], int]], bool]:
+    """Evaluate the sets one after the other in a single event loop.
+
+    One loop matters: an embedding client keeps its HTTP connections open, and they belong to the
+    loop that opened them. Returns each set's reports and chunk count, and whether the embedding
+    service failed (after which only keyword search is evaluated).
+    """
+    evaluated = []
+    failed = False
+    for eval_set in eval_sets:
+        try:
+            reports, chunks = await evaluate(settings, embedder, workdir / "hybrid", k, eval_set)
+        except LLMError as e:
+            if strict:
+                raise SystemExit(f"Embedding service failed: {e}") from e
+            print(f"Embedding service failed ({e}); evaluating keyword search only.", file=sys.stderr)
+            embedder, failed = None, True
+            reports, chunks = await evaluate(settings, None, workdir / "keyword", k, eval_set)
+        evaluated.append((eval_set, reports, chunks))
+    return evaluated, failed
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--set", choices=[*SETS, "all"], default="all", help="question set (default: all)")
@@ -250,33 +274,26 @@ def main() -> None:
     settings = settings.model_copy(update={key: value for key, value in overrides.items() if value is not None})
     k = args.k or settings.top_k
     embedder = build_embedder(settings)
-    note = "" if embedder else "Hybrid search: not evaluated (no EMBEDDING_MODEL configured)."
     selected = list(SETS.values()) if args.set == "all" else [SETS[args.set]]
 
-    sections = []
-    results = {
-        "k": k,
-        "chunk_size": settings.chunk_size,
-        "chunk_overlap": settings.chunk_overlap,
-        "embedding_model": settings.embedding_model,
-        "sets": {},
-    }
     with tempfile.TemporaryDirectory() as workdir:
-        for eval_set in selected:
-            try:
-                reports, chunks = asyncio.run(evaluate(settings, embedder, Path(workdir) / "hybrid", k, eval_set))
-            except LLMError as e:
-                if args.strict:
-                    raise SystemExit(f"Embedding service failed: {e}") from e
-                print(f"Embedding service failed ({e}); evaluating keyword search only.", file=sys.stderr)
-                embedder = None
-                note = "Hybrid search: not evaluated (the embedding service failed)."
-                results["embedding_model"] = None
-                reports, chunks = asyncio.run(evaluate(settings, None, Path(workdir) / "keyword", k, eval_set))
-            sections.append(render(eval_set, reports, settings, chunks, k, args.markdown))
-            results["sets"][eval_set.key] = to_json(reports, chunks)
+        evaluated, failed = asyncio.run(evaluate_sets(settings, embedder, Path(workdir), k, selected, args.strict))
+    if failed:
+        note = "Hybrid search: not evaluated (the embedding service failed)."
+    elif embedder is None:
+        note = "Hybrid search: not evaluated (no EMBEDDING_MODEL configured)."
+    else:
+        note = ""
+    sections = [render(s, reports, settings, chunks, k, args.markdown) for s, reports, chunks in evaluated]
     print("\n".join(sections) + (f"\n{note}\n" if note else ""))
     if args.json:
+        results = {
+            "k": k,
+            "chunk_size": settings.chunk_size,
+            "chunk_overlap": settings.chunk_overlap,
+            "embedding_model": None if failed else settings.embedding_model,
+            "sets": {s.key: to_json(reports, chunks) for s, reports, chunks in evaluated},
+        }
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 

@@ -6,10 +6,13 @@ the scores measured when each set was written (keyword search, default settings)
 """
 
 import asyncio
+import json
+import sys
 from collections import Counter
 
 import pytest
 
+import eval.run as retrieval_eval
 from app.config import Settings
 from eval.run import OUT_OF_DOMAIN, SETS, evaluate, load_dataset, question_types
 
@@ -67,3 +70,34 @@ def test_hybrid_evaluation_runs_with_an_embedder(tmp_path):
     reports, _ = asyncio.run(evaluate(Settings(_env_file=None), FakeEmbedder(), tmp_path, k=5))
     assert [r.method for r in reports] == ["keyword", "hybrid"]
     assert len(reports[1].outcomes) == len(load_dataset())
+
+
+class LoopBoundEmbedder(FakeEmbedder):
+    """Like an HTTP client that keeps connections open: it only works in the event loop it first ran in."""
+
+    def __init__(self):
+        self.loop = None
+
+    async def embed(self, texts):
+        loop = asyncio.get_running_loop()
+        self.loop = self.loop or loop
+        if loop is not self.loop:
+            raise RuntimeError("Event loop is closed")
+        return await super().embed(texts)
+
+
+def test_hybrid_evaluation_of_both_sets_runs_in_one_event_loop(tmp_path, monkeypatch, capsys):
+    settings = Settings(_env_file=None, embedding_model="test-embedder")
+    monkeypatch.setattr(retrieval_eval, "load_settings", lambda: settings)
+    monkeypatch.setattr(retrieval_eval, "build_embedder", lambda settings: LoopBoundEmbedder())
+    monkeypatch.setattr(sys, "argv", ["eval.run", "--strict", "--json", str(tmp_path / "r.json")])
+
+    retrieval_eval.main()
+
+    results = json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))
+    assert results["embedding_model"] == "test-embedder"
+    assert {key: set(s["methods"]) for key, s in results["sets"].items()} == {
+        "en": {"keyword", "hybrid"},
+        "fa": {"keyword", "hybrid"},
+    }
+    assert "not evaluated" not in capsys.readouterr().out
