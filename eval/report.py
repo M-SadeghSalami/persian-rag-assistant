@@ -66,6 +66,7 @@ def summarize(rows: list[tuple[dict, Grade]]) -> dict:
     return {
         "answerable": len(answerable),
         "correct": sum(g.correct for _, g in answerable),
+        "correct_in_language": sum(g.correct and bool(g.language_ok) for _, g in answerable),
         "facts_found": sum(g.facts_found for _, g in answerable),
         "facts_total": sum(g.facts_total for _, g in answerable),
         "cited_expected_document": sum(g.cited_expected for _, g in answerable),
@@ -76,7 +77,8 @@ def summarize(rows: list[tuple[dict, Grade]]) -> dict:
         "out_of_domain_answered": sum(not g.refused for _, g in unrelated),
         "out_of_domain_outside_knowledge": sum(g.leaked for _, g in unrelated),
         "model_answers": len(by_model),
-        "with_citation": sum(bool(g.cited) for _, g in by_model),
+        "answered_by_model": sum(g.model_answered for _, g in answerable),
+        "with_citation": sum(bool(g.cited) for _, g in answerable if g.model_answered),
         "invalid_citations": sum(g.invalid_citations > 0 for _, g in by_model),
         "language_ok": sum(bool(g.language_ok) for _, g in by_model),
         "fixed_messages": sum(r["mode"] == "empty" for r, _ in rows),
@@ -96,6 +98,7 @@ def fraction(part: int, whole: int) -> str:
 def answer_rows(s: dict) -> list[tuple[str, str]]:
     return [
         ("Correct answers (every key fact)", fraction(s["correct"], s["answerable"])),
+        ("Correct, and in the question's language", fraction(s["correct_in_language"], s["answerable"])),
         ("Key facts found", fraction(s["facts_found"], s["facts_total"])),
         ("Cited the document that holds the answer", fraction(s["cited_expected_document"], s["answerable"])),
         ("Said the answer was not in the documents, although it was", f"{s['declined_answerable']}/{s['answerable']}"),
@@ -105,7 +108,7 @@ def answer_rows(s: dict) -> list[tuple[str, str]]:
             f"{s['out_of_domain_outside_knowledge']}/{s['out_of_domain']}",
         ),
         ("Model answers in the question's language", fraction(s["language_ok"], s["model_answers"])),
-        ("Model answers with at least one citation", fraction(s["with_citation"], s["model_answers"])),
+        ("Model answers to these questions with a citation", fraction(s["with_citation"], s["answered_by_model"])),
         ('Fixed "nothing found" messages (no model call)', str(s["fixed_messages"])),
         ("Timeouts / errors", f"{s['timeouts']} / {s['errors']}"),
         ("Seconds per model answer, median / 95th percentile", f"{s['seconds_p50']} / {s['seconds_p95']}"),

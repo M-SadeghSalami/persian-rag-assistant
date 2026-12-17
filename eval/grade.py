@@ -93,6 +93,13 @@ REFUSAL_PHRASES = [
     "do not say",
     "no relevant",
     "none of the",
+    "no reference",
+    "doesn't refer",
+    "does not refer",
+    "don't refer",
+    "do not refer",
+    "outside the scope",
+    "beyond the scope",
     # Persian
     "وجود ندارد",
     "نیامده",
@@ -103,6 +110,8 @@ REFUSAL_PHRASES = [
     "گفته نشده",
     "مشخص نشده",
     "ارائه نشده",
+    "پاسخ داده نشده",
+    "جواب داده نشده",
     "پیدا نکردم",
     "پیدا نشد",
     "یافت نشد",
@@ -117,7 +126,14 @@ REFUSAL_PHRASES = [
     "جوابی",
     "موجود نیست",
     "در دسترس نیست",
+    "مشخص نیست",
     "بدون پاسخ",
+    "هیچ اشاره",
+    "اشاره‌ای",
+    "ذکری",
+    "صحبتی",
+    "مطلبی",
+    "نمی‌توان",
 ]
 _YES = {"yes", "yeah", "yep", "correct", "بله", "بلی", "آری", "آره", "درست"}
 _NO = {"no", "nope", "incorrect", "خیر", "نه", "نخیر"}

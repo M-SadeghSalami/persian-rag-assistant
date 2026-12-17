@@ -72,6 +72,10 @@ def test_refusals_in_both_languages():
     assert is_refusal("I couldn't find anything about this question in the documents.")
     assert is_refusal("متأسفم، پاسخی در متون داده‌شده موجود نیست.")
     assert is_refusal("این موضوع در اسناد ذکر نشده است.")
+    assert is_refusal("متن‌های موجود در اسناد، هیچ اشاره‌ای به زبان‌های برنامه‌نویسی ندارند.")
+    assert is_refusal("The excerpts make no reference to exchange rates.")
+    assert is_refusal("این سؤال در مستندات موجود پاسخ داده نشده است.")
+    assert not is_refusal("بله، پیام‌های تلگرام حداکثر ظرف ۲ ساعت پاسخ داده می‌شوند [1].")
     assert not is_refusal("Shipping is free on orders over $150 [1].")
     assert not is_refusal("مرخصی استعلاجی از سهمیه‌ی مرخصی استحقاقی کم نمی‌شود [1].")
 
