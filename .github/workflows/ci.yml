@@ -12,8 +12,8 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -31,7 +31,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: docker build -t persian-rag-assistant .
       - name: Smoke test the container
         run: |
@@ -49,7 +49,7 @@ jobs:
     env:
       N8N_IMAGE: n8nio/n8n:3.6.6
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Import the example workflow as it is
         run: |
           docker volume create n8n-data
