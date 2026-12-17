@@ -43,3 +43,75 @@ jobs:
           grep -q '۱۸ ماه' answer.json
       - if: failure()
         run: docker logs app
+
+  n8n:
+    runs-on: ubuntu-latest
+    env:
+      N8N_IMAGE: n8nio/n8n:3.6.6
+    steps:
+      - uses: actions/checkout@v5
+      - name: Import the example workflow as it is
+        run: |
+          docker volume create n8n-data
+          docker run --rm -v n8n-data:/home/node/.n8n -v "$PWD/n8n:/workflows:ro" "$N8N_IMAGE" \
+            import:workflow --input=/workflows/question-answered-to-telegram.json 2>&1 | tee import.log
+          grep -q "Successfully imported 1 workflow" import.log
+      - name: Fill in credentials, publish, and send it a question.answered event
+        run: |
+          # Credentials as a user would add them; the Telegram API is a local fake.
+          mkdir ci
+          cat > ci/credentials.json <<'EOF'
+          [
+            {"id": "ciWebhookSecret1", "name": "CI webhook secret", "type": "httpHeaderAuth",
+             "data": {"name": "X-Webhook-Secret", "value": "ci-secret"}},
+            {"id": "ciTelegramBot001", "name": "CI Telegram", "type": "telegramApi",
+             "data": {"accessToken": "123:ci-token", "baseUrl": "http://127.0.0.1:8081"}}
+          ]
+          EOF
+          jq '.nodes |= map(
+                if .type == "n8n-nodes-base.webhook" then
+                  .credentials = {"httpHeaderAuth": {"id": "ciWebhookSecret1", "name": "CI webhook secret"}}
+                elif .type == "n8n-nodes-base.telegram" then
+                  .credentials = {"telegramApi": {"id": "ciTelegramBot001", "name": "CI Telegram"}}
+                  | .parameters.chatId = "1"
+                else . end)' n8n/question-answered-to-telegram.json > ci/workflow.json
+          # n8n creates its encryption keys on its first start; credentials can be imported after that.
+          docker run -d --name n8n-first-start --network host -v n8n-data:/home/node/.n8n "$N8N_IMAGE"
+          for i in $(seq 1 90); do curl -fs localhost:5678/healthz > /dev/null && break; sleep 2; done
+          docker stop n8n-first-start
+
+          run_n8n() { docker run --rm --network host -v n8n-data:/home/node/.n8n -v "$PWD/ci:/ci:ro" "$N8N_IMAGE" "$@"; }
+          run_n8n import:credentials --input=/ci/credentials.json
+          run_n8n import:workflow --input=/ci/workflow.json
+          run_n8n publish:workflow --id=PersianRagNotify
+
+          python3 .github/scripts/fake_telegram.py 8081 telegram.jsonl &
+          docker run -d --name n8n --network host -v n8n-data:/home/node/.n8n "$N8N_IMAGE"
+          post() {
+            curl -s -o /dev/null -w '%{http_code}' -X POST localhost:5678/webhook/question-answered \
+              -H 'Content-Type: application/json' --data-binary @n8n/sample-event.json "$@"
+          }
+          # Wait until n8n is up and the published workflow's webhook answers.
+          for i in $(seq 1 90); do [ "$(post)" = 403 ] && break; sleep 2; done
+          none=$(post); wrong=$(post -H 'X-Webhook-Secret: wrong'); right=$(post -H 'X-Webhook-Secret: ci-secret')
+          echo "no secret: $none, wrong secret: $wrong, right secret: $right"
+          if [ "$none" != 403 ] || [ "$wrong" != 403 ] || [ "$right" != 200 ]; then exit 1; fi
+
+          for i in $(seq 1 30); do test -s telegram.jsonl && break; sleep 1; done
+          sleep 2  # a request let through by mistake would arrive by now
+          python3 - <<'EOF'
+          import json
+          calls = [json.loads(line) for line in open("telegram.jsonl", encoding="utf-8")]
+          assert len(calls) == 1, calls  # only the event with the right secret reached Telegram
+          assert calls[0]["path"] == "/bot123:ci-token/sendMessage", calls[0]["path"]
+          message = json.loads(calls[0]["body"])
+          print(message["text"])
+          event = json.load(open("n8n/sample-event.json", encoding="utf-8"))
+          assert str(message["chat_id"]) == "1"
+          assert event["question"] in message["text"]
+          assert event["sources"][0]["title"] in message["text"]
+          EOF
+      - if: failure()
+        run: |
+          docker logs n8n || true
+          cat telegram.jsonl || true

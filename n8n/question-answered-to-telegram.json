@@ -1,0 +1,67 @@
+{
+  "id": "PersianRagNotify",
+  "name": "Persian RAG Assistant: answered questions to Telegram",
+  "nodes": [
+    {
+      "id": "f96061be-2e11-42b8-9d38-62fcb35d3034",
+      "name": "Question answered",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "d92b8456-ed0b-47f1-91b7-e8c01504e8d4",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "question-answered",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "1a92326a-cc94-4c2c-b03f-6984c07885d6",
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [280, 0],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "",
+        "text": "=سؤال تازه از {{ $json.body.channel }}{{ $json.body.user ? ' (@' + $json.body.user + ')' : '' }}\n\n❓ {{ $json.body.question }}\n\n💬 {{ $json.body.answer.length > 3000 ? $json.body.answer.slice(0, 3000) + '…' : $json.body.answer }}\n\n📚 منابع: {{ $json.body.sources.length ? $json.body.sources.map(s => s.title).filter((t, i, all) => all.indexOf(t) === i).join('، ') : 'ندارد' }}{{ $json.body.mode === 'empty' ? '\\n⚠️ جواب این سؤال در اسناد نبود.' : '' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "350806ab-f361-4059-b8e7-1fe464296ae9",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -300],
+      "parameters": {
+        "width": 620,
+        "height": 260,
+        "content": "## Setup\n1. **Question answered:** create a *Header Auth* credential. Name: `X-Webhook-Secret`, Value: the app's `OUTBOUND_WEBHOOK_SECRET`. Requests without that header get 403.\n2. **Send to Telegram:** add a *Telegram API* credential (for Bale, set its Base URL to `https://tapi.bale.ai`) and fill in **Chat ID**.\n3. Publish the workflow and set the app's `OUTBOUND_WEBHOOK_URL` to this node's production URL, ending in `/webhook/question-answered`."
+      }
+    }
+  ],
+  "connections": {
+    "Question answered": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}
