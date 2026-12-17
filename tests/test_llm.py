@@ -45,6 +45,7 @@ def test_anthropic_request_and_answer():
     completion = asyncio.run(llm.complete("system prompt", "question"))
 
     assert completion.text == "The answer [1]" and completion.model == "claude-opus-5-5"
+    assert (completion.input_tokens, completion.output_tokens) == (10, 5)
     body = json.loads(seen[0].content)
     assert body["model"] == "claude-opus-5-5" and body["system"] == "system prompt"
     assert body["output_config"] == {"effort": "medium"} and body["fallbacks"] == "default"
@@ -106,6 +107,7 @@ def test_openai_compatible_request_and_answer():
                         "message": {"role": "assistant", "content": " The answer [2] "},
                     }
                 ],
+                "usage": {"prompt_tokens": 120, "completion_tokens": 7, "total_tokens": 127},
             },
         )
 
@@ -113,9 +115,29 @@ def test_openai_compatible_request_and_answer():
     completion = asyncio.run(llm.complete("system prompt", "question"))
 
     assert completion.text == "The answer [2]" and completion.model == "qwen2.5:7b"
+    assert (completion.input_tokens, completion.output_tokens) == (120, 7)
     assert str(seen[0].url) == "http://llm.local/v1/chat/completions"
-    messages = json.loads(seen[0].content)["messages"]
-    assert messages == [{"role": "system", "content": "system prompt"}, {"role": "user", "content": "question"}]
+    body = json.loads(seen[0].content)
+    assert body["messages"] == [{"role": "system", "content": "system prompt"}, {"role": "user", "content": "question"}]
+
+
+def test_openai_compatible_without_usage():
+    def handler(request):
+        message = {"role": "assistant", "content": "ok"}
+        return httpx2.Response(
+            200,
+            json={
+                "id": "chatcmpl-test",
+                "object": "chat.completion",
+                "created": 0,
+                "model": "qwen2.5:7b",
+                "choices": [{"index": 0, "finish_reason": "stop", "message": message}],
+            },
+        )
+
+    completion = asyncio.run(OpenAICompatibleLLM("qwen2.5:7b", client=openai_client(handler)).complete("s", "q"))
+    assert completion.text == "ok"
+    assert completion.input_tokens is None and completion.output_tokens is None
 
 
 def test_openai_compatible_server_down():

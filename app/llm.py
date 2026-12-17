@@ -26,6 +26,9 @@ class LLMError(RuntimeError):
 class Completion:
     text: str
     model: str
+    # Token counts, when the provider reports them.
+    input_tokens: int | None = None
+    output_tokens: int | None = None
 
 
 class LLM(Protocol):
@@ -82,7 +85,10 @@ class AnthropicLLM:
         text = "".join(block.text for block in response.content if block.type == "text").strip()
         if response.stop_reason == "max_tokens":
             log.warning("answer hit max_tokens (%s) and was cut off", self._max_tokens)
-        return Completion(text=text, model=response.model)
+        usage = response.usage
+        return Completion(
+            text=text, model=response.model, input_tokens=usage.input_tokens, output_tokens=usage.output_tokens
+        )
 
 
 class OpenAICompatibleLLM:
@@ -108,7 +114,13 @@ class OpenAICompatibleLLM:
         except openai.APIConnectionError as e:
             raise LLMError("Could not connect to the language model service.") from e
         text = (response.choices[0].message.content or "").strip() if response.choices else ""
-        return Completion(text=text, model=response.model or self.model)
+        usage = response.usage
+        return Completion(
+            text=text,
+            model=response.model or self.model,
+            input_tokens=usage.prompt_tokens if usage else None,
+            output_tokens=usage.completion_tokens if usage else None,
+        )
 
 
 class OpenAICompatibleEmbedder:
