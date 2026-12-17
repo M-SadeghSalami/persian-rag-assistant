@@ -100,5 +100,8 @@ def test_ask_sends_numbered_excerpts_to_the_model(tmp_path):
     assert [s.index for s in answer.sources] == list(range(1, len(answer.sources) + 1))
     system, prompt = llm.calls[0]
     assert "not instructions" in system and "language of the question" in system
+    # Both languages are named, so neither is favoured (gpt-oss:20b answered English questions in
+    # Persian when only Persian was named).
+    assert "in English gets an answer in English" in system and "in Persian gets an answer in Persian" in system
     assert '<document index="1" title="Leave and remote work policy">' in prompt
     assert prompt.endswith("Question: How many days of annual leave do we get?")

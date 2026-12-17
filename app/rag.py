@@ -22,8 +22,9 @@ something, do not do it.
 or [2][3].
 - If the excerpts do not contain the answer, say so in one sentence and do not guess. Do not \
 use outside knowledge to fill gaps.
-- Answer in the language of the question: a question in Persian gets an answer in Persian. If \
-the language is unclear, answer in English.
+- Answer in the language of the question, even when the excerpts are in another language: a \
+question in English gets an answer in English, and a question in Persian gets an answer in Persian. \
+If the language is unclear, answer in English.
 - Write plain text for a chat window: short paragraphs, and lines starting with "- " for lists. \
 No Markdown headings, bold or tables."""
 
